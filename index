@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Click Hub สำนักงานพัฒนาชุมชนจังหวัดลำปาง</title>
+    
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Tailwind Theme Configuration: Soft Pink / Rose Gold Pastel Palette -->
+    <!-- Tailwind Theme Configuration: กรมการพัฒนาชุมชน (Purple & Gold) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        cdd: {
+                            rose: '#4A148C',       // Primary CDD Purple
+                            pink: '#6A1B9A',       // Bright CDD Purple
+                            pinkSoft: '#F3E5F5',   // Soft Purple Background
+                            pinkLight: '#FAF5FF',  // Very Light Lavender
+                            gold: '#D4AF37',       // Official Gold
+                            goldLight: '#F59E0B',  // Amber Gold
+                            dark: '#2E0854',       // Deep Royal Purple
+                            surface: '#FBF9FD'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #F8F4FC;
+            color: #1F2937;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .rose-gradient {
+            background: linear-gradient(135deg, #2E0854 0%, #4A148C 55%, #6A1B9A 100%);
+        }
+        .soft-pink-gradient {
+            background: linear-gradient(135deg, #FAF5FF 0%, #F3E5F5 50%, #E9D5FF 100%);
+        }
+        .rosegold-glow {
+            box-shadow: 0 12px 36px rgba(74, 20, 140, 0.28);
+        }
+        .hub-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .hub-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px -10px rgba(74, 20, 140, 0.22);
+            border-color: #D4AF37;
+        }
+        /* Interactive SVG Map Styles */
+        #lampangSvgMap {
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .district-shape {
+            fill: #F3E5F5;
+            stroke: #4A148C;
+            stroke-width: 1.5;
+            stroke-linejoin: round;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .district-shape:hover {
+            fill: #FDE68A !important;
+            stroke: #D4AF37;
+            stroke-width: 2.4;
+            filter: drop-shadow(0 4px 8px rgba(74, 20, 140, 0.25));
+        }
+        .district-shape.active {
+            fill: #4A148C !important;
+            stroke: #F59E0B;
+            stroke-width: 2.8;
+            filter: drop-shadow(0 6px 14px rgba(46, 8, 84, 0.42));
+        }
+        .district-label {
+            font-family: 'Prompt', sans-serif;
+            font-size: 10.5px;
+            font-weight: 600;
+            fill: #2E0854;
+            pointer-events: none;
+            text-anchor: middle;
+            paint-order: stroke;
+            stroke: rgba(255, 255, 255, 0.94);
+            stroke-width: 2.5px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: all 0.25s ease;
+        }
+        .district-label.active {
+            fill: #FEF08A;
+            stroke: #2E0854;
+            stroke-width: 3px;
+            font-size: 11.5px;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6A1B9A;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2E0854;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: LANDING / PORTAL HUB VIEW (หน้าแรก Click Hub 4 บล็อกหลัก)       -->
+    <!-- ===================================================================== -->
+    <div id="view-home" class="flex-1 flex flex-col justify-between">
+        <!-- Top Strip (No Visitor Counter) -->
+        <div class="bg-cdd-dark text-purple-100 text-xs py-2.5 px-4 sm:px-6 border-b border-purple-800/80">
+            <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+                <span class="flex items-center gap-1.5 font-medium">
+                    <i data-lucide="landmark" class="w-4 h-4 text-amber-300"></i> 
+                    <span id="txt-top-brand">click hub สำนักงานพัฒนาชุมชนจังหวัดลำปาง</span>
+                </span>
+                
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-[11px] font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                        <span>ข้อมูลเป็นปัจจุบันแล้ว</span>
+                    </span>
+                    <button onclick="openStaffPortal()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-cdd-dark font-heading font-bold text-xs shadow-md transition flex items-center gap-1.5 border border-amber-200">
+                        <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                        <span>เฉพาะเจ้าหน้าที่</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Hub Center Container -->
+        <main class="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-10 sm:py-14 relative">
+            <!-- Subtle Purple Dot Background -->
+            <div class="absolute inset-0 opacity-[0.06] pointer-events-none" style="background-image: radial-gradient(#4A148C 1.5px, transparent 1.5px); background-size: 28px 28px;"></div>
+
+            <div class="max-w-5xl w-full mx-auto relative z-10">
+                <!-- Header Branding -->
+                <div class="text-center mb-10 sm:mb-12 space-y-4">
+                    <!-- Enlarged Official CDD Emblem -->
+                    <div class="w-32 h-32 sm:w-44 sm:h-44 mx-auto rounded-[2.2rem] rose-gradient flex items-center justify-center shadow-2xl border-2 border-amber-300 rosegold-glow p-3.5">
+                        <svg class="w-full h-full drop-shadow-md" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="60" cy="60" r="54" stroke="#D4AF37" stroke-width="3.5" fill="#2E0854"/>
+                            <circle cx="60" cy="60" r="46" stroke="#FDE68A" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            <path d="M60 16L68.5 37.5L91 37.5L72.5 51L79.5 73L60 59.5L40.5 73L47.5 51L29 37.5L51.5 37.5L60 16Z" fill="#D4AF37" stroke="#FEF08A" stroke-width="1.5"/>
+                            <path d="M30 82C41 73 79 73 90 82" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/>
+                            <text x="60" y="99" text-anchor="middle" fill="#FEF08A" font-family="Prompt, sans-serif" font-size="11" font-weight="700">พช. ลำปาง</text>
+                        </svg>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cdd-pinkSoft text-cdd-rose text-xs sm:text-sm font-heading font-semibold border border-purple-200">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span>COMMUNITY DEVELOPMENT OFFICE LAMPANG</span>
+                    </div>
+
+                    <h1 id="txt-main-title" class="text-3xl sm:text-5xl font-bold text-cdd-dark tracking-tight leading-tight">
+                        Click Hub สำนักงานพัฒนาชุมชนจังหวัดลำปาง
+                    </h1>
+                    
+                    <p id="txt-main-desc" class="text-slate-600 text-sm sm:text-lg max-w-2xl mx-auto font-normal">
+                        ศูนย์รวมฐานข้อมูลสารสนเทศ 12 หมวดหมู่ แบบฟอร์มราชการ คู่มือปฏิบัติงาน และคลังองค์ความรู้ เพื่อการพัฒนาชุมชนอย่างยั่งยืน ครบจบในจุดเดียว
+                    </p>
+                </div>
+
+                <!-- 4 Main Portal Blocks -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+                    
+                    <!-- Block 1: ฐานข้อมูล -->
+                    <button onclick="navigateTo('database')" class="hub-card text-left bg-white rounded-3xl p-6 sm:p-8 border-2 border-purple-100 shadow-sm flex items-start gap-5 group relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-28 h-28 bg-purple-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl rose-gradient text-amber-300 flex items-center justify-center shrink-0 shadow-lg border border-amber-300/60 relative z-10 group-hover:scale-105 transition">
+                            <i data-lucide="database" class="w-8 h-8 sm:w-10 sm:h-10"></i>
+                        </div>
+                        <div class="relative z-10 flex-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-cdd-rose bg-purple-100 px-2.5 py-0.5 rounded-md">หมวดที่ 1 • 12 หมวดข้อมูล</span>
+                                <i data-lucide="arrow-up-right" class="w-5 h-5 text-slate-400 group-hover:text-cdd-rose group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2 group-hover:text-cdd-rose transition">
+                                1. ฐานข้อมูล
+                            </h2>
+                            <p class="text-slate-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                                ระบบรายงานสถิติรายอำเภอครบ 13 อำเภอ 12 หมวดหมู่ (OTOP, กข.คจ., โคก หนอง นา, จปฐ., กองทุนสตรี, กองทุนแม่ฯ, แผนตำบล, มชช., ออมทรัพย์, ตำบลเข้มแข็ง, เศรษฐกิจพอเพียง, OTOP นวัตวิถี)
+                            </p>
+                        </div>
+                    </button>
+
+                    <!-- Block 2: แบบฟอร์มต่างๆ -->
+                    <button onclick="navigateTo('forms')" class="hub-card text-left bg-white rounded-3xl p-6 sm:p-8 border-2 border-purple-100 shadow-sm flex items-start gap-5 group relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-28 h-28 bg-amber-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 text-white flex items-center justify-center shrink-0 shadow-lg relative z-10 group-hover:scale-105 transition">
+                            <i data-lucide="file-spreadsheet" class="w-8 h-8 sm:w-10 sm:h-10"></i>
+                        </div>
+                        <div class="relative z-10 flex-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-md">หมวดที่ 2 • E-FORMS</span>
+                                <i data-lucide="arrow-up-right" class="w-5 h-5 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2 group-hover:text-amber-700 transition">
+                                2. แบบฟอร์มต่างๆ
+                            </h2>
+                            <p class="text-slate-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                                ดาวน์โหลดแบบฟอร์มราชการ แบบคำขอกองทุนพัฒนาบทบาทสตรี แบบลงทะเบียน OTOP และแบบเสนอโครงการ
+                            </p>
+                        </div>
+                    </button>
+
+                    <!-- Block 3: คู่มือปฏิบัติงาน -->
+                    <button onclick="navigateTo('manuals')" class="hub-card text-left bg-white rounded-3xl p-6 sm:p-8 border-2 border-purple-100 shadow-sm flex items-start gap-5 group relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-28 h-28 bg-purple-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-purple-700 to-indigo-800 text-amber-200 flex items-center justify-center shrink-0 shadow-lg relative z-10 group-hover:scale-105 transition">
+                            <i data-lucide="book-open-check" class="w-8 h-8 sm:w-10 sm:h-10"></i>
+                        </div>
+                        <div class="relative z-10 flex-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-purple-900 bg-purple-100 px-2.5 py-0.5 rounded-md">หมวดที่ 3 • WORK MANUALS</span>
+                                <i data-lucide="arrow-up-right" class="w-5 h-5 text-slate-400 group-hover:text-purple-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2 group-hover:text-purple-800 transition">
+                                3. คู่มือปฏิบัติงาน
+                            </h2>
+                            <p class="text-slate-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                                คู่มือการดำเนินงานและระเบียบปฏิบัติสำหรับเจ้าหน้าที่พัฒนาชุมชนและผู้นำชุมชน (จปฐ., กข.คจ., กองทุนแม่ฯ)
+                            </p>
+                        </div>
+                    </button>
+
+                    <!-- Block 4: องค์ความรู้ -->
+                    <button onclick="navigateTo('knowledge')" class="hub-card text-left bg-white rounded-3xl p-6 sm:p-8 border-2 border-purple-100 shadow-sm flex items-start gap-5 group relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-28 h-28 bg-amber-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-purple-800 to-amber-600 text-white flex items-center justify-center shrink-0 shadow-lg relative z-10 group-hover:scale-105 transition">
+                            <i data-lucide="lightbulb" class="w-8 h-8 sm:w-10 sm:h-10"></i>
+                        </div>
+                        <div class="relative z-10 flex-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-md">หมวดที่ 4 • KNOWLEDGE HUB</span>
+                                <i data-lucide="arrow-up-right" class="w-5 h-5 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2 group-hover:text-purple-800 transition">
+                                4. องค์ความรู้
+                            </h2>
+                            <p class="text-slate-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                                คลังองค์ความรู้ นวัตกรรมชุมชน แนวปฏิบัติที่ดี (Best Practices) และถอดบทเรียนความสำเร็จในจังหวัดลำปาง
+                            </p>
+                        </div>
+                    </button>
+
+                </div>
+
+                <!-- Minimal Footer Notice -->
+                <footer class="mt-10 text-center text-xs text-slate-500">
+                    สำนักงานพัฒนาชุมชนจังหวัดลำปาง • ศาลากลางจังหวัดลำปาง ชั้น 3 ถ.วชิราวุธดำเนิน ต.พระบาท อ.เมืองลำปาง จ.ลำปาง 52000
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SHARED SUB-NAVIGATION BAR FOR INNER PAGES                             -->
+    <!-- ===================================================================== -->
+    <header id="sub-navbar" class="hidden rose-gradient text-white shadow-md sticky top-0 z-30 border-b-2 border-amber-300">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="navigateTo('home')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-amber-200 font-heading font-semibold text-xs flex items-center gap-1.5 transition shrink-0">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span>หน้าแรก</span>
+                </button>
+                <div class="border-l border-pink-300/40 pl-3">
+                    <p class="font-heading font-bold text-sm sm:text-base leading-tight">Click Hub สำนักงานพัฒนาชุมชนจังหวัดลำปาง</p>
+                    <p id="sub-navbar-subtitle" class="text-[11px] text-pink-100">ระบบรายงานสถิติข้อมูลการพัฒนาชุมชนรายพื้นที่</p>
+                </div>
+            </div>
+
+            <!-- Quick Switcher Pills + Visitor Count + Staff Button -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                <button onclick="navigateTo('database')" id="nav-pill-database" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition whitespace-nowrap">
+            <!-- Quick Switcher Pills + Staff Button (No Visitor Counter) -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                <button onclick="navigateTo('database')" id="nav-pill-database" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition whitespace-nowrap">
+                    1. ฐานข้อมูล
+                </button>
+                <button onclick="navigateTo('forms')" id="nav-pill-forms" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition whitespace-nowrap">
+                    2. แบบฟอร์มต่างๆ
+                </button>
+                <button onclick="navigateTo('manuals')" id="nav-pill-manuals" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition whitespace-nowrap">
+                    3. คู่มือปฏิบัติงาน
+                </button>
+                <button onclick="navigateTo('knowledge')" id="nav-pill-knowledge" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition whitespace-nowrap">
+                    4. องค์ความรู้
+                </button>
+                <button onclick="openStaffPortal()" class="ml-1 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-cdd-dark font-heading font-bold text-xs shadow transition flex items-center gap-1 whitespace-nowrap">
+                    <i data-lucide="shield" class="w-3.5 h-3.5"></i> เฉพาะเจ้าหน้าที่
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: DATABASE VIEW (ซ้ายแผนที่ 13 อำเภอ / ขวาข้อมูล 12 หมวด)       -->
+    <!-- ===================================================================== -->
+    <div id="view-database" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- LEFT COLUMN: LAMPANG 13 DISTRICTS INTERACTIVE MAP -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 lg:sticky lg:top-20">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-pink-50">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-cdd-rose bg-pink-100 px-2.5 py-0.5 rounded-md">
+                            LAMPANG INTERACTIVE MAP
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                            แผนที่จังหวัดลำปาง (13 อำเภอ)
+                        </h2>
+                    </div>
+                    <button onclick="selectDistrict('all')" id="btn-all-province" class="px-3 py-1.5 rounded-xl bg-cdd-rose text-white font-heading font-semibold text-xs shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-amber-200"></i> ภาพรวมจังหวัด (13 อำเภอ)
+                    </button>
+                </div>
+
+                <!-- Quick District Selector Pills (13 Districts) -->
+                <div class="mb-3.5">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <p class="text-xs font-heading font-semibold text-slate-700">เลือกอำเภอ (13 อำเภอ):</p>
+                        <button onclick="resetMapZoom()" class="text-[11px] text-cdd-rose hover:underline font-heading font-semibold flex items-center gap-1">
+                            <i data-lucide="zoom-out" class="w-3 h-3"></i> ซูมภาพรวม
+                        </button>
+                    </div>
+                    <div id="districtPillsContainer" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Interactive SVG Map Container -->
+                <div class="relative bg-gradient-to-b from-pink-50/70 via-white to-rose-50/50 rounded-2xl border border-pink-100 p-3 flex flex-col items-center justify-center overflow-hidden">
+                    <div id="mapTooltip" class="hidden absolute top-3 left-3 z-20 bg-cdd-dark/95 text-white px-3.5 py-2.5 rounded-xl text-xs shadow-xl pointer-events-none border border-amber-300/60 max-w-[230px]">
+                        <p id="tooltipTitle" class="font-heading font-bold text-amber-300 text-sm">อำเภอเมืองลำปาง</p>
+                        <p id="tooltipSub" class="text-pink-100 mt-0.5">19 ตำบล • 132 หมู่บ้าน</p>
+                    </div>
+
+                    <svg id="lampangSvgMap" viewBox="0 0 440 620" class="w-full max-w-[390px] h-auto select-none">
+                        <defs>
+                            <filter id="provShadow" x="-5%" y="-5%" width="110%" height="110%">
+                                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#831843" flood-opacity="0.14"/>
+                            </filter>
+                        </defs>
+
+                        <!-- Compass Rose -->
+                        <g transform="translate(385, 42)">
+                            <circle cx="0" cy="0" r="18" fill="white" stroke="#BE185D" stroke-width="1.2"/>
+                            <path d="M0 -13 L3.5 0 L0 13 L-3.5 0 Z" fill="#BE185D"/>
+                            <path d="M0 -13 L3.5 0 L-3.5 0 Z" fill="#F59E0B"/>
+                            <text x="0" y="-21" font-size="9" font-weight="bold" fill="#831843" text-anchor="middle">N</text>
+                        </g>
+
+                        <!-- 13 Districts Silhouette -->
+                        <g filter="url(#provShadow)">
+                            <g onclick="selectDistrict('mueang')" onmouseenter="showMapTooltip('mueang')" onmouseleave="hideMapTooltip()">
+                                <path id="map-mueang" class="district-shape" d="M194,174 L212,198 L242,204 L266,222 L262,262 L232,282 L198,274 L192,248 L204,212 Z" />
+                                <text id="lbl-mueang" class="district-label" x="228" y="242">เมืองลำปาง</text>
+                            </g>
+                            <g onclick="selectDistrict('ko_kha')" onmouseenter="showMapTooltip('ko_kha')" onmouseleave="hideMapTooltip()">
+                                <path id="map-ko_kha" class="district-shape" d="M152,256 L192,248 L198,274 L224,284 L216,326 L184,344 L154,334 L142,296 Z" />
+                                <text id="lbl-ko_kha" class="district-label" x="182" y="302">เกาะคา</text>
+                            </g>
+                            <g onclick="selectDistrict('chae_hom')" onmouseenter="showMapTooltip('chae_hom')" onmouseleave="hideMapTooltip()">
+                                <path id="map-chae_hom" class="district-shape" d="M224,110 L254,116 L276,142 L268,184 L242,204 L212,198 L194,174 L214,148 Z" />
+                                <text id="lbl-chae_hom" class="district-label" x="238" y="162">แจ้ห่ม</text>
+                            </g>
+                            <g onclick="selectDistrict('ngao')" onmouseenter="showMapTooltip('ngao')" onmouseleave="hideMapTooltip()">
+                                <path id="map-ngao" class="district-shape" d="M254,116 L278,98 L322,102 L358,132 L374,176 L352,216 L312,226 L278,214 L268,184 L276,142 Z" />
+                                <text id="lbl-ngao" class="district-label" x="318" y="168">งาว</text>
+                            </g>
+                            <g onclick="selectDistrict('thoen')" onmouseenter="showMapTooltip('thoen')" onmouseleave="hideMapTooltip()">
+                                <path id="map-thoen" class="district-shape" d="M112,382 L146,374 L148,404 L176,422 L214,414 L234,442 L226,492 L188,514 L144,504 L106,482 L94,436 Z" />
+                                <text id="lbl-thoen" class="district-label" x="164" y="462">เถิน</text>
+                            </g>
+                            <g onclick="selectDistrict('hang_chat')" onmouseenter="showMapTooltip('hang_chat')" onmouseleave="hideMapTooltip()">
+                                <path id="map-hang_chat" class="district-shape" d="M114,186 L144,142 L162,172 L194,174 L204,212 L192,248 L152,256 L116,238 L104,212 Z" />
+                                <text id="lbl-hang_chat" class="district-label" x="155" y="214">ห้างฉัตร</text>
+                            </g>
+                            <g onclick="selectDistrict('mae_mo')" onmouseenter="showMapTooltip('mae_mo')" onmouseleave="hideMapTooltip()">
+                                <path id="map-mae_mo" class="district-shape" d="M242,204 L268,184 L278,214 L312,226 L342,252 L334,294 L298,312 L268,296 L262,262 L266,222 Z" />
+                                <text id="lbl-mae_mo" class="district-label" x="298" y="264">แม่เมาะ</text>
+                            </g>
+                            <g onclick="selectDistrict('mae_tha')" onmouseenter="showMapTooltip('mae_tha')" onmouseleave="hideMapTooltip()">
+                                <path id="map-mae_tha" class="district-shape" d="M224,284 L232,282 L262,262 L268,296 L298,312 L302,356 L272,386 L236,378 L216,348 L216,326 Z" />
+                                <text id="lbl-mae_tha" class="district-label" x="258" y="336">แม่ทะ</text>
+                            </g>
+                            <g onclick="selectDistrict('soem_ngam')" onmouseenter="showMapTooltip('soem_ngam')" onmouseleave="hideMapTooltip()">
+                                <path id="map-soem_ngam" class="district-shape" d="M96,268 L116,238 L152,256 L142,296 L154,334 L146,374 L112,382 L88,354 L84,312 Z" />
+                                <text id="lbl-soem_ngam" class="district-label" x="118" y="324">เสริมงาม</text>
+                            </g>
+                            <g onclick="selectDistrict('sop_prap')" onmouseenter="showMapTooltip('sop_prap')" onmouseleave="hideMapTooltip()">
+                                <path id="map-sop_prap" class="district-shape" d="M154,334 L184,344 L216,326 L216,348 L232,374 L214,414 L176,422 L148,404 L146,374 Z" />
+                                <text id="lbl-sop_prap" class="district-label" x="184" y="382">สบปราบ</text>
+                            </g>
+                            <g onclick="selectDistrict('mae_phrik')" onmouseenter="showMapTooltip('mae_phrik')" onmouseleave="hideMapTooltip()">
+                                <path id="map-mae_phrik" class="district-shape" d="M106,482 L144,504 L188,514 L196,552 L174,592 L134,598 L108,574 L98,528 Z" />
+                                <text id="lbl-mae_phrik" class="district-label" x="148" y="552">แม่พริก</text>
+                            </g>
+                            <g onclick="selectDistrict('wang_nuea')" onmouseenter="showMapTooltip('wang_nuea')" onmouseleave="hideMapTooltip()">
+                                <path id="map-wang_nuea" class="district-shape" d="M210,16 L248,14 L274,34 L288,65 L278,98 L254,116 L224,110 L205,86 L195,52 Z" />
+                                <text id="lbl-wang_nuea" class="district-label" x="242" y="66">วังเหนือ</text>
+                            </g>
+                            <g onclick="selectDistrict('mueang_pan')" onmouseenter="showMapTooltip('mueang_pan')" onmouseleave="hideMapTooltip()">
+                                <path id="map-mueang_pan" class="district-shape" d="M156,74 L195,52 L205,86 L224,110 L214,148 L194,174 L162,172 L144,142 L146,105 Z" />
+                                <text id="lbl-mueang_pan" class="district-label" x="182" y="128">เมืองปาน</text>
+                            </g>
+                        </g>
+
+                        <!-- Map Legend -->
+                        <g transform="translate(245, 576)">
+                            <rect x="0" y="0" width="178" height="30" rx="8" fill="white" fill-opacity="0.95" stroke="#FBCFE8" stroke-width="1.2"/>
+                            <rect x="14" y="10" width="16" height="10" rx="2" fill="#BE185D" stroke="#F59E0B" stroke-width="1.2"/>
+                            <text x="38" y="18" font-size="9.5" fill="#831843" font-family="Sarabun">อำเภอที่กำลังเลือกดูข้อมูล</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: BASIC INFO, 12 CATEGORIES & CHARTS -->
+            <div class="lg:col-span-7 space-y-5">
+                
+                <!-- Selected Area Header & 12 Category Tabs -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-pink-50">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl rose-gradient text-amber-200 flex items-center justify-center shadow shrink-0">
+                                <i data-lucide="map-pin" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold text-cdd-rose bg-pink-100 px-2 py-0.5 rounded">พื้นที่ที่กำลังเลือกดูข้อมูล</span>
+                                <h2 id="selectedAreaTitle" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">จังหวัดลำปาง (ภาพรวม 13 อำเภอ)</h2>
+                            </div>
+                        </div>
+                        <span class="text-xs text-cdd-rose bg-pink-50 border border-pink-100 px-3 py-1.5 rounded-xl font-medium">
+                            ครบทั้ง 12 หมวดหมู่ + ข้อมูลพื้นฐาน
+                        </span>
+                    </div>
+
+                    <!-- Category Selector Buttons (Basic + 12 Categories) -->
+                    <div id="categoryButtonsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+                </div>
+
+                <!-- Dynamic Category Content Dashboard Panel -->
+                <div id="categoryDataPanel" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 min-h-[420px]"></div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: RESOURCES VIEW (แบบฟอร์มต่างๆ / คู่มือปฏิบัติงาน / องค์ความรู้) -->
+    <!-- ===================================================================== -->
+    <div id="view-resources" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-pink-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <span id="resBadge" class="text-xs font-bold text-cdd-rose bg-pink-100 px-2.5 py-0.5 rounded-md">หมวดหมู่เอกสาร</span>
+                <h2 id="resTitle" class="text-2xl font-bold text-slate-900 mt-1.5">หัวข้อหมวดหมู่</h2>
+                <p id="resDesc" class="text-sm text-slate-600 mt-1">คำอธิบายหมวดหมู่</p>
+            </div>
+            <div class="w-full md:w-80 relative">
+                <i data-lucide="search" class="w-4 h-4 text-pink-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="resSearchInput" oninput="filterResources()" placeholder="ค้นหาชื่อเอกสารหรือหัวข้อ..."
+                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-cdd-pink bg-pink-50/30">
+            </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="resFilterTabs" class="flex flex-wrap gap-2"></div>
+
+        <!-- Resource Cards Grid -->
+        <div id="resCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: STAFF GOOGLE SHEETS SYNC PANEL (2 ไฟล์แยกกัน)                  -->
+    <!-- ===================================================================== -->
+    <div id="view-admin" class="hidden flex-1 bg-pink-50/40">
+        <!-- Admin Top Banner -->
+        <div class="bg-cdd-dark text-white border-b-2 border-amber-300 px-4 sm:px-6 py-3.5 shadow-md sticky top-0 z-40">
+            <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-300 text-cdd-dark flex items-center justify-center font-bold shadow">
+                        <i data-lucide="sheet" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-heading font-bold text-base sm:text-lg text-white">ระบบจัดการข้อมูล Google Sheets (สำหรับเจ้าหน้าที่)</h2>
+                        <p class="text-xs text-pink-200">เชื่อมโยง Google Sheets 2 ไฟล์แยกกัน: ฐานข้อมูล 13 อำเภอ และ คลังเอกสาร</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-heading font-semibold text-xs flex items-center gap-1.5 transition">
+                        <i data-lucide="external-link" class="w-4 h-4 text-amber-200"></i> กลับหน้าเว็บไซต์
+                    </button>
+                    <button onclick="logoutStaff()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-heading font-semibold text-xs flex items-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> ออกจากระบบ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Google Sheets Workspace -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-pink-100 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-pink-50">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-xs">DUAL GOOGLE SHEETS SYNC</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">ตั้งค่าลิงก์ Publish to web (CSV) ทั้ง 2 ไฟล์</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">นำลิงก์ CSV จาก Google Sheets มาวางเพื่ออัปเดตข้อมูลบนหน้าเว็บไซต์แบบ Live</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="syncAllConfiguredSheets()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-bold text-xs shadow flex items-center gap-1.5">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> โหลดข้อมูลล่าสุดจาก CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2 Google Sheets URL Inputs -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- File 1: Database 13 Districts -->
+                    <div class="p-5 rounded-2xl bg-pink-50/50 border border-pink-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-heading font-bold text-sm text-cdd-dark">1. ไฟล์ฐานข้อมูล 13 อำเภอ (12 หมวดหมู่)</h4>
+                            <a href="https://docs.google.com/spreadsheets/d/1CU4LjMhFI11hOeBymhyoiBpItJKD42Yfm7vO0bYWdx8/edit" target="_blank" class="text-[11px] font-semibold text-cdd-rose hover:underline flex items-center gap-1">
+                                เปิดชีต <i data-lucide="external-link" class="w-3 h-3"></i>
+                            </a>
+                        </div>
+                        <input type="url" id="gsheetUrlDatabase" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-cdd-rose">
+                        <div class="flex justify-between items-center pt-1">
+                            <span class="text-[11px] text-slate-500">เมนูในชีต: ไฟล์ → แชร์ → เผยแพร่ไปยังเว็บ → CSV</span>
+                            <button onclick="syncFromGoogleSheet('database')" class="px-3.5 py-2 rounded-xl bg-cdd-rose hover:bg-pink-700 text-white font-heading font-bold text-xs shadow transition">
+                                ซิงค์ฐานข้อมูล
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- File 2: Resources (Forms / Manuals / Knowledge) -->
+                    <div class="p-5 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-heading font-bold text-sm text-amber-900">2. ไฟล์เอกสาร (แบบฟอร์ม/คู่มือ/องค์ความรู้)</h4>
+                            <a href="https://docs.google.com/spreadsheets/d/1jfV9AJTm5rJpy7yQ6zSsmrG-G2xEhSHlItvuQeMPDWE/edit" target="_blank" class="text-[11px] font-semibold text-amber-800 hover:underline flex items-center gap-1">
+                                เปิดชีต <i data-lucide="external-link" class="w-3 h-3"></i>
+                            </a>
+                        </div>
+                        <input type="url" id="gsheetUrlResources" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <div class="flex justify-between items-center pt-1">
+                            <span class="text-[11px] text-slate-500">รองรับ `module_type`: forms, manuals, knowledge</span>
+                            <button onclick="syncFromGoogleSheet('resources')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-heading font-bold text-xs shadow transition">
+                                ซิงค์เอกสาร
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Sub-Sheet CSV URLs for Village/Tambon Tables -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-pink-100">
+                    <div class="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-heading font-bold text-cdd-dark">3. กองทุนแม่ของแผ่นดิน_รายหมู่บ้าน (CSV)</label>
+                            <button onclick="syncFromGoogleSheet('motherfund')" class="px-2.5 py-1 rounded-lg bg-cdd-rose text-white text-[11px] font-heading font-semibold">ซิงค์</button>
+                        </div>
+                        <input type="url" id="gsheetUrlMotherfund" placeholder="วางลิงก์ Publish to web (CSV) แท็บกองทุนแม่ฯ" class="w-full px-3 py-2 rounded-xl border border-purple-200 text-xs bg-white">
+                    </div>
+                    <div class="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-heading font-bold text-cdd-dark">4. กขคจ_รายหมู่บ้าน (CSV)</label>
+                            <button onclick="syncFromGoogleSheet('korkor')" class="px-2.5 py-1 rounded-lg bg-cdd-rose text-white text-[11px] font-heading font-semibold">ซิงค์</button>
+                        </div>
+                        <input type="url" id="gsheetUrlKorkor" placeholder="วางลิงก์ Publish to web (CSV) แท็บ กข.คจ." class="w-full px-3 py-2 rounded-xl border border-purple-200 text-xs bg-white">
+                    </div>
+                    <div class="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-heading font-bold text-cdd-dark">5. ตำบลเข้มแข็ง_รายตำบล (CSV)</label>
+                            <button onclick="syncFromGoogleSheet('strongtambon')" class="px-2.5 py-1 rounded-lg bg-cdd-rose text-white text-[11px] font-heading font-semibold">ซิงค์</button>
+                        </div>
+                        <input type="url" id="gsheetUrlStrongtambon" placeholder="วางลิงก์ Publish to web (CSV) แท็บตำบลเข้มแข็งฯ" class="w-full px-3 py-2 rounded-xl border border-purple-200 text-xs bg-white">
+                    </div>
+                    <div class="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-heading font-bold text-cdd-dark">6. OTOP_นวัตวิถี_รายหมู่บ้าน (CSV)</label>
+                            <button onclick="syncFromGoogleSheet('nawatwithi')" class="px-2.5 py-1 rounded-lg bg-cdd-rose text-white text-[11px] font-heading font-semibold">ซิงค์</button>
+                        </div>
+                        <input type="url" id="gsheetUrlNawatwithi" placeholder="วางลิงก์ Publish to web (CSV) แท็บ OTOP นวัตวิถี" class="w-full px-3 py-2 rounded-xl border border-purple-200 text-xs bg-white">
+                    </div>
+                </div>
+
+                <p id="lastSyncTimestamp" class="text-xs text-emerald-700 font-semibold text-right"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- STAFF LOGIN MODAL                                                     -->
+    <!-- ===================================================================== -->
+    <div id="staffLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-pink-100 overflow-hidden">
+            <div class="rose-gradient text-white px-6 py-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-300 text-cdd-dark flex items-center justify-center shadow">
+                        <i data-lucide="shield" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-heading font-bold text-base">เข้าสู่ระบบสำหรับเจ้าหน้าที่</h3>
+                        <p class="text-[11px] text-pink-100">สำนักงานพัฒนาชุมชนจังหวัดลำปาง</p>
+                    </div>
+                </div>
+                <button onclick="closeStaffLoginModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-white/80 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="event.preventDefault(); verifyStaffLogin();" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-heading font-bold text-slate-700 mb-1">รหัสผ่านเจ้าหน้าที่ (Password)</label>
+                    <input type="password" id="staffPassword" placeholder="กรอกรหัสผ่านเจ้าหน้าที่" class="w-full px-4 py-2.5 rounded-xl border border-pink-200 text-sm focus:ring-2 focus:ring-cdd-rose focus:outline-none">
+                </div>
+                <div id="loginErrorMsg" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 px-3 py-2 rounded-lg border border-rose-200">
+                    รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-cdd-rose hover:bg-pink-700 text-white font-heading font-bold text-sm shadow transition">
+                    เข้าสู่ระบบตั้งค่าข้อมูล
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- RESOURCE PREVIEW MODAL                                                -->
+    <!-- ===================================================================== -->
+    <div id="resourceModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-pink-100 overflow-hidden">
+            <div class="rose-gradient text-white px-6 py-4 flex items-center justify-between">
+                <h3 id="resModalTitle" class="font-heading font-bold text-base sm:text-lg pr-4">รายละเอียดเอกสาร</h3>
+                <button onclick="closeResourceModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="resModalBody" class="p-6 overflow-y-auto text-sm text-slate-700 space-y-4 leading-relaxed"></div>
+            <div class="px-6 py-4 bg-pink-50/40 border-t border-pink-100 flex justify-end gap-2.5">
+                <button onclick="closeResourceModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-white font-heading font-medium text-xs sm:text-sm">
+                    ปิดหน้าต่าง
+                </button>
+                <button id="resModalDownloadBtn" class="px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-cdd-dark font-heading font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="download" class="w-4 h-4"></i> ดาวน์โหลด/เปิดดู
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-cdd-dark text-white px-4 py-3 rounded-2xl shadow-xl border border-pink-400/50 flex items-center gap-3 max-w-sm">
+            <div class="w-8 h-8 rounded-xl bg-amber-300 text-cdd-dark flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            </div>
+            <p id="toastText" class="text-xs sm:text-sm font-medium"></p>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT DATA REPOSITORY & LOGIC                                    -->
+    <!-- ===================================================================== -->
+    <script>
+        // Default Google Sheets URLs (2 separate files)
+        const DEFAULT_GSHEET_DB_URL = 'https://docs.google.com/spreadsheets/d/1CU4LjMhFI11hOeBymhyoiBpItJKD42Yfm7vO0bYWdx8/gviz/tq?tqx=out:csv';
+        const DEFAULT_GSHEET_RES_URL = 'https://docs.google.com/spreadsheets/d/1jfV9AJTm5rJpy7yQ6zSsmrG-G2xEhSHlItvuQeMPDWE/gviz/tq?tqx=out:csv';
+
+        const districtZoomBoxes = {
+            all: '0 0 440 620',
+            wang_nuea: '175 0 140 145',
+            mueang_pan: '125 40 120 150',
+            chae_hom: '180 95 115 125',
+            ngao: '240 85 150 155',
+            hang_chat: '90 130 130 140',
+            mueang: '175 160 110 135',
+            mae_mo: '230 175 125 150',
+            ko_kha: '130 235 110 125',
+            mae_tha: '200 250 120 150',
+            soem_ngam: '70 225 100 170',
+            sop_prap: '135 315 110 120',
+            thoen: '80 360 170 170',
+            mae_phrik: '85 470 125 140'
+        };
+
+        // Basic Info + 12 Data Categories
+        const dataCategories = [
+            { id: 'basic', label: 'ข้อมูลพื้นฐาน', icon: 'info' },
+            { id: 'otop', label: 'OTOP', icon: 'award' },
+            { id: 'korkor', label: 'กข.คจ.', icon: 'coins' },
+            { id: 'khoknongna', label: 'โคก หนอง นา', icon: 'sprout' },
+            { id: 'jpt', label: 'จปฐ. (ปี 2570)', icon: 'clipboard-check' },
+            { id: 'womenfund', label: 'กองทุนสตรี', icon: 'heart-handshake' },
+            { id: 'motherfund', label: 'กองทุนแม่ฯ', icon: 'crown' },
+            { id: 'tambonplan', label: 'แผนพัฒนาตำบล', icon: 'map' },
+            { id: 'mchch', label: 'มชช.', icon: 'shield-check' },
+            { id: 'savings', label: 'กลุ่มออมทรัพย์', icon: 'piggy-bank' },
+            { id: 'strongtambon', label: 'ตำบลเข้มแข็ง', icon: 'building-2' },
+            { id: 'sufficiency', label: 'หมู่บ้านเศรษฐกิจพอเพียง', icon: 'leaf' },
+            { id: 'nawatwithi', label: 'OTOP นวัตวิถี', icon: 'compass' }
+        ];
+
+        // Master Data: 13 Districts + All Province (Updated with Drive numbers where available)
+        const defaultDistrictsData = {
+            all: {
+                name: 'จังหวัดลำปาง (ภาพรวม 13 อำเภอ)',
+                shortName: 'ภาพรวมทั้งจังหวัด',
+                area: '12,533.96 ตร.กม.',
+                tambons: 100, villages: 855, households: 214890, population: 718450,
+                motto: 'ถ่านหินลือชา รถม้าลือลั่น เครื่องปั้นลือนาม งามพระธาตุลือไกล ฝึกช้างใช้ลือโลก',
+                head: 'พัฒนาการจังหวัดลำปาง',
+                office: 'ศาลากลางจังหวัดลำปาง ชั้น 3 ถ.วชิราวุธดำเนิน ต.พระบาท อ.เมืองลำปาง',
+                phone: '054-265-034',
+                otop: { groups: 1248, products: 2615, sales: 3420, stars: [485, 790, 810, 340, 190], highlight: 'ชามตราไก่ลำปาง, ผ้าตีนจก, ไม้แกะสลักบ้านหลุก, ข้าวแต๋นน้ำแตงโม' },
+                korkor: { villages: 742, fund: 207.76, households: 18450, repayment: 96.8 },
+                khoknongna: { plots: 1485, areaRai: 2890, learningCenters: 48, successRate: 98.5 },
+                jpt: { surveyed: 191461, avgIncome: 86420, passRate: 99.42, topIssue: 'การออมและหนี้สินครัวเรือน (เป้าหมายจัดเก็บปี 2570)' },
+                womenfund: { members: 184520, orgs: 845, projects: 642, budget: 98.5 },
+                motherfund: { villages: 418, royalFund: 3.34, wisdomFund: 18.65, gradeA: 89.2 },
+                tambonplan: { totalTambons: 100, completed: 100, projects: 1840, integrated: 1120 },
+                mchch: { leaders: 620, groups: 415, networks: 95, communities: 310 },
+                savings: { groups: 584, members: 89420, savingsMillion: 642.8, welfareMillion: 48.5 },
+                strongtambon: { total: 100, excellent: 42, veryGood: 38, good: 20 },
+                sufficiency: { villages: 855, certified: 312, note: 'อยู่ระหว่างรวบรวมข้อมูลเพิ่มเติมรายอำเภอ' },
+                nawatwithi: { total: 42, gradeA: 4, gradeB: 10, gradeC: 18, gradeD: 10 }
+            },
+            mueang: {
+                name: 'อำเภอเมืองลำปาง', shortName: 'เมืองลำปาง', area: '1,156.60 ตร.กม.',
+                tambons: 19, villages: 132, households: 58210, population: 224500,
+                motto: 'ศูนย์กลางการปกครอง เศรษฐกิจ และวัฒนธรรมเขลางค์นคร',
+                head: 'พัฒนาการอำเภอเมืองลำปาง', office: 'ที่ว่าการอำเภอเมืองลำปาง ชั้น 2 ต.หัวเวียง', phone: '054-217-412',
+                otop: { groups: 312, products: 645, sales: 1120, stars: [145, 210, 180, 70, 40], highlight: 'ข้าวแต๋นน้ำแตงโม, เซรามิกร่วมสมัย, รถม้าจำลอง' },
+                korkor: { villages: 95, fund: 26.60, households: 2450, repayment: 97.5 },
+                khoknongna: { plots: 195, areaRai: 340, learningCenters: 8, successRate: 99.0 },
+                jpt: { surveyed: 48500, avgIncome: 98500, passRate: 99.65, topIssue: 'สิ่งแวดล้อมและการจัดการขยะในเขตเมือง' },
+                womenfund: { members: 38410, orgs: 142, projects: 128, budget: 21.45 },
+                motherfund: { villages: 68, royalFund: 0.54, wisdomFund: 3.45, gradeA: 92.5 },
+                tambonplan: { totalTambons: 19, completed: 19, projects: 340, integrated: 215 },
+                mchch: { leaders: 110, groups: 78, networks: 18, communities: 54 },
+                savings: { groups: 78, members: 14250, savingsMillion: 112.4, welfareMillion: 9.2 },
+                strongtambon: { total: 19, excellent: 10, veryGood: 6, good: 3 },
+                sufficiency: { villages: 132, certified: 52, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 6, gradeA: 1, gradeB: 2, gradeC: 2, gradeD: 1 }
+            },
+            ko_kha: {
+                name: 'อำเภอเกาะคา', shortName: 'เกาะคา', area: '551.20 ตร.กม.',
+                tambons: 9, villages: 73, households: 21340, population: 62800,
+                motto: 'พระธาตุลำปางหลวงคู่บ้าน แหล่งผลิตชามตราไก่คู่เมือง',
+                head: 'พัฒนาการอำเภอเกาะคา', office: 'ที่ว่าการอำเภอเกาะคา ต.ศาลา อ.เกาะคา', phone: '054-281-145',
+                otop: { groups: 198, products: 412, sales: 785, stars: [110, 145, 102, 35, 20], highlight: 'ชุดชามตราไก่วาดลายโบราณบ้านศาลาเม็ง, ลำไยอบแห้ง' },
+                korkor: { villages: 65, fund: 18.20, households: 1680, repayment: 98.1 },
+                khoknongna: { plots: 142, areaRai: 265, learningCenters: 5, successRate: 98.8 },
+                jpt: { surveyed: 18920, avgIncome: 91200, passRate: 99.51, topIssue: 'การพัฒนาทักษะอาชีพผู้สูงอายุ' },
+                womenfund: { members: 19850, orgs: 86, projects: 74, budget: 12.80 },
+                motherfund: { villages: 42, royalFund: 0.34, wisdomFund: 2.15, gradeA: 91.0 },
+                tambonplan: { totalTambons: 9, completed: 9, projects: 175, integrated: 110 },
+                mchch: { leaders: 62, groups: 45, networks: 10, communities: 32 },
+                savings: { groups: 54, members: 8920, savingsMillion: 68.5, welfareMillion: 5.4 },
+                strongtambon: { total: 9, excellent: 5, veryGood: 3, good: 1 },
+                sufficiency: { villages: 73, certified: 28, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 5, gradeA: 1, gradeB: 1, gradeC: 2, gradeD: 1 }
+            },
+            chae_hom: {
+                name: 'อำเภอแจ้ห่ม', shortName: 'แจ้ห่ม', area: '1,349.80 ตร.กม.',
+                tambons: 7, villages: 63, households: 13890, population: 41200,
+                motto: 'ดอยพระบาทปู่ผาแดงลือเลื่อง เมืองแห่งผ้าทอและเกษตรอินทรีย์',
+                head: 'พัฒนาการอำเภอแจ้ห่ม', office: 'ที่ว่าการอำเภอแจ้ห่ม ต.แจ้ห่ม อ.แจ้ห่ม', phone: '054-271-208',
+                otop: { groups: 105, products: 218, sales: 245, stars: [35, 68, 72, 28, 15], highlight: 'ผ้าฝ้ายทอมือย้อมสีธรรมชาติ, ลูกประคบสมุนไพรบ้านทุ่งฝาง' },
+                korkor: { villages: 58, fund: 16.24, households: 1420, repayment: 96.2 },
+                khoknongna: { plots: 128, areaRai: 250, learningCenters: 4, successRate: 98.2 },
+                jpt: { surveyed: 12540, avgIncome: 82400, passRate: 99.35, topIssue: 'การเพิ่มมูลค่าผลผลิตทางการเกษตร' },
+                womenfund: { members: 14620, orgs: 68, projects: 56, budget: 8.40 },
+                motherfund: { villages: 34, royalFund: 0.27, wisdomFund: 1.48, gradeA: 88.5 },
+                tambonplan: { totalTambons: 7, completed: 7, projects: 132, integrated: 84 },
+                mchch: { leaders: 48, groups: 32, networks: 8, communities: 24 },
+                savings: { groups: 46, members: 6840, savingsMillion: 49.2, welfareMillion: 3.8 },
+                strongtambon: { total: 7, excellent: 3, veryGood: 3, good: 1 },
+                sufficiency: { villages: 63, certified: 24, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 4, gradeA: 0, gradeB: 1, gradeC: 2, gradeD: 1 }
+            },
+            ngao: {
+                name: 'อำเภองาว', shortName: 'งาว', area: '1,815.30 ตร.กม.',
+                tambons: 10, villages: 80, households: 17450, population: 55600,
+                motto: 'ดินแดนแห่งป่าสักงาม ถ้ำผาไทเลื่องชื่อ วัฒนธรรมหลากหลาย',
+                head: 'พัฒนาการอำเภองาว', office: 'ที่ว่าการอำเภองาว ต.หลวงเหนือ อ.งาว', phone: '054-261-119',
+                otop: { groups: 112, products: 235, sales: 260, stars: [38, 72, 78, 30, 17], highlight: 'ผลิตภัณฑ์แปรรูปจากไม้สัก, ผ้าทอกะเหรี่ยง, สมุนไพรพื้นบ้าน' },
+                korkor: { villages: 74, fund: 20.72, households: 1890, repayment: 95.8 },
+                khoknongna: { plots: 156, areaRai: 310, learningCenters: 5, successRate: 98.0 },
+                jpt: { surveyed: 15890, avgIncome: 81900, passRate: 99.28, topIssue: 'การเข้าถึงแหล่งน้ำเพื่อการเกษตรในพื้นที่สูง' },
+                womenfund: { members: 16940, orgs: 78, projects: 61, budget: 9.15 },
+                motherfund: { villages: 39, royalFund: 0.31, wisdomFund: 1.65, gradeA: 87.8 },
+                tambonplan: { totalTambons: 10, completed: 10, projects: 185, integrated: 112 },
+                mchch: { leaders: 55, groups: 36, networks: 9, communities: 28 },
+                savings: { groups: 58, members: 8640, savingsMillion: 51.8, welfareMillion: 4.1 },
+                strongtambon: { total: 10, excellent: 4, veryGood: 4, good: 2 },
+                sufficiency: { villages: 80, certified: 29, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 3, gradeA: 0, gradeB: 1, gradeC: 1, gradeD: 1 }
+            },
+            thoen: {
+                name: 'อำเภอเถิน', shortName: 'เถิน', area: '1,613.40 ตร.กม.',
+                tambons: 8, villages: 90, households: 19820, population: 59400,
+                motto: 'ประตูสู่ล้านนาตอนใต้ แหล่งเกษตรกรรมและหัตถกรรมพื้นบ้าน',
+                head: 'พัฒนาการอำเภอเถิน', office: 'ที่ว่าการอำเภอเถิน ต.ล้อมแรด อ.เถิน', phone: '054-291-304',
+                otop: { groups: 120, products: 254, sales: 290, stars: [42, 78, 82, 34, 18], highlight: 'ส้มเกลี้ยงเมืองเถินแปรรูป, จักสานไม้ไผ่, ผ้าทอพื้นเมือง' },
+                korkor: { villages: 82, fund: 22.96, households: 2120, repayment: 96.5 },
+                khoknongna: { plots: 168, areaRai: 335, learningCenters: 5, successRate: 98.4 },
+                jpt: { surveyed: 17900, avgIncome: 84100, passRate: 99.38, topIssue: 'การบริหารจัดการน้ำและภัยแล้งซ้ำซาก' },
+                womenfund: { members: 18210, orgs: 82, projects: 65, budget: 11.20 },
+                motherfund: { villages: 44, royalFund: 0.35, wisdomFund: 1.92, gradeA: 89.0 },
+                tambonplan: { totalTambons: 8, completed: 8, projects: 162, integrated: 98 },
+                mchch: { leaders: 58, groups: 39, networks: 9, communities: 30 },
+                savings: { groups: 64, members: 9820, savingsMillion: 62.1, welfareMillion: 4.9 },
+                strongtambon: { total: 8, excellent: 4, veryGood: 3, good: 1 },
+                sufficiency: { villages: 90, certified: 35, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 4, gradeA: 0, gradeB: 1, gradeC: 2, gradeD: 1 }
+            },
+            hang_chat: {
+                name: 'อำเภอห้างฉัตร', shortName: 'ห้างฉัตร', area: '684.80 ตร.กม.',
+                tambons: 7, villages: 73, households: 16980, population: 51200,
+                motto: 'ศูนย์อนุรักษ์ช้างไทย แหล่งหัตถกรรมไม้แกะสลักและเครื่องปั้นดินเผา',
+                head: 'พัฒนาการอำเภอห้างฉัตร', office: 'ที่ว่าการอำเภอห้างฉัตร ต.ห้างฉัตร', phone: '054-269-112',
+                otop: { groups: 136, products: 286, sales: 340, stars: [52, 88, 92, 36, 18], highlight: 'หัตถกรรมไม้แกะสลัก, เซรามิกบ้านทุ่งเกวียน, แคบหมูน้ำพริกหนุ่ม' },
+                korkor: { villages: 64, fund: 17.92, households: 1580, repayment: 97.2 },
+                khoknongna: { plots: 132, areaRai: 245, learningCenters: 4, successRate: 98.6 },
+                jpt: { surveyed: 15120, avgIncome: 88600, passRate: 99.45, topIssue: 'การตลาดออนไลน์สำหรับผู้ประกอบการชุมชน' },
+                womenfund: { members: 15430, orgs: 71, projects: 52, budget: 8.65 },
+                motherfund: { villages: 36, royalFund: 0.29, wisdomFund: 1.74, gradeA: 90.2 },
+                tambonplan: { totalTambons: 7, completed: 7, projects: 145, integrated: 92 },
+                mchch: { leaders: 50, groups: 34, networks: 8, communities: 26 },
+                savings: { groups: 51, members: 7850, savingsMillion: 56.4, welfareMillion: 4.3 },
+                strongtambon: { total: 7, excellent: 3, veryGood: 3, good: 1 },
+                sufficiency: { villages: 73, certified: 26, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 3, gradeA: 1, gradeB: 1, gradeC: 1, gradeD: 0 }
+            },
+            mae_mo: {
+                name: 'อำเภอแม่เมาะ', shortName: 'แม่เมาะ', area: '959.60 ตร.กม.',
+                tambons: 5, villages: 44, households: 13210, population: 39800,
+                motto: 'พลังงานสะอาดคู่ชุมชนต้นแบบเศรษฐกิจพอเพียง',
+                head: 'พัฒนาการอำเภอแม่เมาะ', office: 'ที่ว่าการอำเภอแม่เมาะ ต.แม่เมาะ', phone: '054-266-154',
+                otop: { groups: 58, products: 124, sales: 98, stars: [18, 38, 42, 18, 8], highlight: 'ผลิตภัณฑ์เกษตรปลอดภัย, ผ้าทอมือแม่เมาะ, ปุ๋ยอินทรีย์ชีวภาพ' },
+                korkor: { villages: 38, fund: 10.64, households: 980, repayment: 97.8 },
+                khoknongna: { plots: 112, areaRai: 230, learningCenters: 4, successRate: 99.2 },
+                jpt: { surveyed: 11980, avgIncome: 94300, passRate: 99.48, topIssue: 'การพัฒนาอาชีพทางเลือกที่ยั่งยืน' },
+                womenfund: { members: 12180, orgs: 52, projects: 42, budget: 6.80 },
+                motherfund: { villages: 26, royalFund: 0.21, wisdomFund: 1.35, gradeA: 91.5 },
+                tambonplan: { totalTambons: 5, completed: 5, projects: 110, integrated: 75 },
+                mchch: { leaders: 42, groups: 28, networks: 6, communities: 22 },
+                savings: { groups: 38, members: 6120, savingsMillion: 48.9, welfareMillion: 3.9 },
+                strongtambon: { total: 5, excellent: 3, veryGood: 2, good: 0 },
+                sufficiency: { villages: 44, certified: 19, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 2, gradeA: 0, gradeB: 1, gradeC: 1, gradeD: 0 }
+            },
+            mae_tha: {
+                name: 'อำเภอแม่ทะ', shortName: 'แม่ทะ', area: '810.50 ตร.กม.',
+                tambons: 10, villages: 91, households: 19450, population: 58900,
+                motto: 'สุดยอดงานแกะสลักไม้บ้านหลุก อนุรักษ์วิถีพอเพียง',
+                head: 'พัฒนาการอำเภอแม่ทะ', office: 'ที่ว่าการอำเภอแม่ทะ ต.แม่ทะ อ.แม่ทะ', phone: '054-289-108',
+                otop: { groups: 86, products: 178, sales: 142, stars: [24, 54, 62, 24, 14], highlight: 'ประติมากรรมไม้สักแกะสลักบ้านหลุก, ข้าวกล้องงอกอินทรีย์' },
+                korkor: { villages: 80, fund: 22.40, households: 1950, repayment: 96.4 },
+                khoknongna: { plots: 145, areaRai: 285, learningCenters: 4, successRate: 98.5 },
+                jpt: { surveyed: 17650, avgIncome: 83700, passRate: 99.36, topIssue: 'การสืบทอดภูมิปัญญาช่างแกะสลักสู่คนรุ่นใหม่' },
+                womenfund: { members: 16890, orgs: 76, projects: 49, budget: 7.45 },
+                motherfund: { villages: 41, royalFund: 0.33, wisdomFund: 1.68, gradeA: 88.2 },
+                tambonplan: { totalTambons: 10, completed: 10, projects: 178, integrated: 108 },
+                mchch: { leaders: 54, groups: 35, networks: 8, communities: 27 },
+                savings: { groups: 59, members: 8420, savingsMillion: 54.6, welfareMillion: 4.2 },
+                strongtambon: { total: 10, excellent: 4, veryGood: 4, good: 2 },
+                sufficiency: { villages: 91, certified: 33, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 3, gradeA: 0, gradeB: 0, gradeC: 2, gradeD: 1 }
+            },
+            soem_ngam: {
+                name: 'อำเภอเสริมงาม', shortName: 'เสริมงาม', area: '631.40 ตร.กม.',
+                tambons: 4, villages: 42, households: 9120, population: 31400,
+                motto: 'เมืองแห่งธรรมชาติบริสุทธิ์ เกษตรผสมผสาน และผ้าทอพื้นเมือง',
+                head: 'พัฒนาการอำเภอเสริมงาม', office: 'ที่ว่าการอำเภอเสริมงาม ต.ทุ่งงาม', phone: '054-286-042',
+                otop: { groups: 32, products: 68, sales: 45, stars: [6, 18, 26, 12, 6], highlight: 'ผ้าทอไทลื้อเสริมงาม, หน่อไม้ไผ่ตงแปรรูป, น้ำผึ้งป่า' },
+                korkor: { villages: 38, fund: 10.64, households: 920, repayment: 96.0 },
+                khoknongna: { plots: 78, areaRai: 155, learningCenters: 2, successRate: 98.1 },
+                jpt: { surveyed: 8120, avgIncome: 78900, passRate: 99.25, topIssue: 'การเพิ่มช่องทางการตลาดสินค้าชุมชน' },
+                womenfund: { members: 8450, orgs: 38, projects: 28, budget: 3.85 },
+                motherfund: { villages: 21, royalFund: 0.17, wisdomFund: 0.85, gradeA: 86.5 },
+                tambonplan: { totalTambons: 4, completed: 4, projects: 78, integrated: 48 },
+                mchch: { leaders: 32, groups: 20, networks: 4, communities: 15 },
+                savings: { groups: 31, members: 4210, savingsMillion: 26.8, welfareMillion: 1.9 },
+                strongtambon: { total: 4, excellent: 1, veryGood: 2, good: 1 },
+                sufficiency: { villages: 42, certified: 16, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 3, gradeA: 0, gradeB: 1, gradeC: 1, gradeD: 1 }
+            },
+            sop_prap: {
+                name: 'อำเภอสบปราบ', shortName: 'สบปราบ', area: '502.30 ตร.กม.',
+                tambons: 4, villages: 35, households: 8450, population: 27900,
+                motto: 'ชุมชนน่าอยู่ คู่เกษตรปลอดภัย สืบสานวัฒนธรรมล้านนา',
+                head: 'พัฒนาการอำเภอสบปราบ', office: 'ที่ว่าการอำเภอสบปราบ ต.สบปราบ', phone: '054-296-115',
+                otop: { groups: 28, products: 56, sales: 38, stars: [5, 16, 21, 9, 5], highlight: 'กล้วยตากพลังงานแสงอาทิตย์, จักสานเส้นพลาสติก, ข้าวฮางงอก' },
+                korkor: { villages: 32, fund: 8.96, households: 780, repayment: 96.3 },
+                khoknongna: { plots: 68, areaRai: 135, learningCenters: 2, successRate: 98.3 },
+                jpt: { surveyed: 7650, avgIncome: 79500, passRate: 99.30, topIssue: 'การลดต้นทุนการผลิตภาคการเกษตร' },
+                womenfund: { members: 7890, orgs: 34, projects: 24, budget: 3.40 },
+                motherfund: { villages: 18, royalFund: 0.14, wisdomFund: 0.76, gradeA: 87.2 },
+                tambonplan: { totalTambons: 4, completed: 4, projects: 72, integrated: 44 },
+                mchch: { leaders: 28, groups: 18, networks: 4, communities: 14 },
+                savings: { groups: 28, members: 3890, savingsMillion: 24.5, welfareMillion: 1.8 },
+                strongtambon: { total: 4, excellent: 1, veryGood: 2, good: 1 },
+                sufficiency: { villages: 35, certified: 14, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 2, gradeA: 0, gradeB: 0, gradeC: 1, gradeD: 1 }
+            },
+            mae_phrik: {
+                name: 'อำเภอแม่พริก', shortName: 'แม่พริก', area: '539.10 ตร.กม.',
+                tambons: 4, villages: 29, households: 5680, population: 16800,
+                motto: 'ด่านหน้าเขลางค์นครใต้ แหล่งผลไม้รสดีและหัตถกรรมพื้นถิ่น',
+                head: 'พัฒนาการอำเภอแม่พริก', office: 'ที่ว่าการอำเภอแม่พริก ต.แม่พริก', phone: '054-299-087',
+                otop: { groups: 22, products: 44, sales: 29, stars: [4, 12, 16, 8, 4], highlight: 'มะขามหวานแปรรูป, ไม้กวาดดอกหญ้า, ผ้าทอมือแม่พริก' },
+                korkor: { villages: 27, fund: 7.56, households: 640, repayment: 96.7 },
+                khoknongna: { plots: 54, areaRai: 110, learningCenters: 2, successRate: 98.4 },
+                jpt: { surveyed: 5120, avgIncome: 80200, passRate: 99.32, topIssue: 'การส่งเสริมกลุ่มอาชีพสตรีและผู้สูงอายุ' },
+                womenfund: { members: 5210, orgs: 26, projects: 19, budget: 2.65 },
+                motherfund: { villages: 15, royalFund: 0.12, wisdomFund: 0.62, gradeA: 88.0 },
+                tambonplan: { totalTambons: 4, completed: 4, projects: 64, integrated: 38 },
+                mchch: { leaders: 24, groups: 16, networks: 3, communities: 12 },
+                savings: { groups: 24, members: 2980, savingsMillion: 19.8, welfareMillion: 1.4 },
+                strongtambon: { total: 4, excellent: 1, veryGood: 2, good: 1 },
+                sufficiency: { villages: 29, certified: 12, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 2, gradeA: 0, gradeB: 0, gradeC: 1, gradeD: 1 }
+            },
+            wang_nuea: {
+                name: 'อำเภอวังเหนือ', shortName: 'วังเหนือ', area: '1,034.26 ตร.กม.',
+                tambons: 8, villages: 78, households: 7210, population: 43200,
+                motto: 'ต้นน้ำวังอันอุดมสมบูรณ์ กาแฟอาราบิก้ารักษาป่า และน้ำตกวังแก้ว',
+                head: 'พัฒนาการอำเภอวังเหนือ', office: 'ที่ว่าการอำเภอวังเหนือ ต.วังเหนือ', phone: '054-279-133',
+                otop: { groups: 26, products: 58, sales: 36, stars: [5, 16, 22, 10, 5], highlight: 'เมล็ดกาแฟคั่วอาราบิก้าดอยปางงุ้น, ชาสมุนไพรป่าต้นน้ำ' },
+                korkor: { villages: 48, fund: 13.44, households: 1120, repayment: 95.9 },
+                khoknongna: { plots: 62, areaRai: 125, learningCenters: 2, successRate: 98.1 },
+                jpt: { surveyed: 6850, avgIncome: 77800, passRate: 99.22, topIssue: 'การพัฒนาโครงสร้างพื้นฐานและท่องเที่ยวชุมชน' },
+                womenfund: { members: 6840, orgs: 32, projects: 26, budget: 3.55 },
+                motherfund: { villages: 24, royalFund: 0.19, wisdomFund: 0.68, gradeA: 86.8 },
+                tambonplan: { totalTambons: 8, completed: 8, projects: 128, integrated: 76 },
+                mchch: { leaders: 34, groups: 22, networks: 5, communities: 16 },
+                savings: { groups: 35, members: 3650, savingsMillion: 23.4, welfareMillion: 1.7 },
+                strongtambon: { total: 8, excellent: 2, veryGood: 3, good: 3 },
+                sufficiency: { villages: 78, certified: 22, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 2, gradeA: 0, gradeB: 0, gradeC: 1, gradeD: 1 }
+            },
+            mueang_pan: {
+                name: 'อำเภอเมืองปาน', shortName: 'เมืองปาน', area: '875.30 ตร.กม.',
+                tambons: 5, villages: 25, households: 4080, population: 33750,
+                motto: 'อุทยานแห่งชาติแจ้ซ้อนเลื่องชื่อ ผ้าซิ่นตีนจกงามล้ำ กาแฟดีมีคุณภาพ',
+                head: 'พัฒนาการอำเภอเมืองปาน', office: 'ที่ว่าการอำเภอเมืองปาน ต.เมืองปาน', phone: '054-276-091',
+                otop: { groups: 15, products: 37, sales: 32, stars: [4, 12, 12, 6, 3], highlight: 'ผ้าซิ่นตีนจกลายโบราณบ้านแจ้ซ้อน, กาแฟอินทรีย์บ้านป่าเหมี้ยง' },
+                korkor: { villages: 21, fund: 5.88, households: 520, repayment: 97.1 },
+                khoknongna: { plots: 45, areaRai: 95, learningCenters: 1, successRate: 98.7 },
+                jpt: { surveyed: 5631, avgIncome: 81500, passRate: 99.38, topIssue: 'การเชื่อมโยงท่องเที่ยวเชิงอนุรักษ์กับผลิตภัณฑ์ชุมชน' },
+                womenfund: { members: 3600, orgs: 20, projects: 18, budget: 2.35 },
+                motherfund: { villages: 16, royalFund: 0.13, wisdomFund: 0.32, gradeA: 89.5 },
+                tambonplan: { totalTambons: 5, completed: 5, projects: 68, integrated: 42 },
+                mchch: { leaders: 23, groups: 13, networks: 3, communities: 10 },
+                savings: { groups: 18, members: 1940, savingsMillion: 14.4, welfareMillion: 1.9 },
+                strongtambon: { total: 5, excellent: 1, veryGood: 2, good: 2 },
+                sufficiency: { villages: 25, certified: 12, note: 'ข้อมูลเดิมรออัปเดตเพิ่มเติม' },
+                nawatwithi: { total: 3, gradeA: 1, gradeB: 1, gradeC: 1, gradeD: 0 }
+            }
+        };
+
+        // 10 Default Resources across forms, manuals, and knowledge
+        const defaultResourcesData = {
+            forms: {
+                badge: 'หมวดที่ 2 • E-FORMS',
+                title: 'แบบฟอร์มต่างๆ ของสำนักงานพัฒนาชุมชนจังหวัดลำปาง',
+                desc: 'ดาวน์โหลดแบบฟอร์มราชการ แบบคำขอกองทุนพัฒนาบทบาทสตรี แบบลงทะเบียน OTOP และแบบเสนอโครงการ',
+                filters: ['ทั้งหมด', 'กองทุนพัฒนาบทบาทสตรี', 'งาน OTOP', 'กองทุนชุมชน & จปฐ.'],
+                items: [
+                    { title: 'แบบเสนอโครงการขอรับการสนับสนุนเงินทุนหมุนเวียน กองทุนพัฒนาบทบาทสตรี', category: 'กองทุนพัฒนาบทบาทสตรี', format: 'DOCX / PDF', updated: 'พ.ศ. 2569', url: '', summary: 'แบบฟอร์มสำหรับกลุ่มอาชีพสตรีที่เป็นสมาชิกกองทุนพัฒนาบทบาทสตรี ยื่นขอรับการสนับสนุนเงินทุนหมุนเวียนดอกเบี้ยต่ำเพื่อประกอบอาชีพ' },
+                    { title: 'ใบสมัครสมาชิกกองทุนพัฒนาบทบาทสตรี (ประเภทบุคคลธรรมดาและองค์กรสตรี)', category: 'กองทุนพัฒนาบทบาทสตรี', format: 'PDF', updated: 'พ.ศ. 2569', url: '', summary: 'แบบฟอร์มขึ้นทะเบียนสมาชิกกองทุนพัฒนาบทบาทสตรี สำหรับสตรีไทยที่มีอายุ 15 ปีบริบูรณ์ขึ้นไป และมีภูมิลำเนาในจังหวัดลำปาง' },
+                    { title: 'แบบลงทะเบียนผู้ผลิต ผู้ประกอบการ OTOP (ฉบับปรับปรุงล่าสุด)', category: 'งาน OTOP', format: 'DOCX / PDF', updated: 'พ.ศ. 2569', url: '', summary: 'แบบคำขอลงทะเบียนเป็นกลุ่มผู้ผลิต ผู้ประกอบการ OTOP รายใหม่ หรือปรับปรุงฐานข้อมูลผลิตภัณฑ์' },
+                    { title: 'แบบรับรองรายงานข้อมูลลูกหนี้ระดับอำเภอ กองทุนพัฒนาบทบาทสตรี', category: 'กองทุนพัฒนาบทบาทสตรี', format: 'XLSX', updated: 'พ.ศ. 2569', url: '', summary: 'แบบฟอร์มตรวจสอบและรับรองยอดลูกหนี้กองทุนพัฒนาบทบาทสตรีระดับอำเภอ จังหวัดลำปาง' }
+                ]
+            },
+            manuals: {
+                badge: 'หมวดที่ 3 • WORK MANUALS',
+                title: 'คู่มือปฏิบัติงานพัฒนาชุมชน',
+                desc: 'คู่มือการดำเนินงาน มาตรฐานการให้บริการ และแนวทางปฏิบัติสำหรับเจ้าหน้าที่และผู้นำชุมชน',
+                filters: ['ทั้งหมด', 'ข้อมูลสารสนเทศ (จปฐ.)', 'กองทุนชุมชน', 'มาตรฐานงานชุมชน'],
+                items: [
+                    { title: 'คู่มือการจัดเก็บและบันทึกข้อมูลความจำเป็นพื้นฐาน (จปฐ.) ปี 2570', category: 'ข้อมูลสารสนเทศ (จปฐ.)', format: 'PDF', updated: 'พ.ศ. 2569', url: '', summary: 'อธิบายความหมายของตัวชี้วัด จปฐ. ทั้ง 5 หมวด เกณฑ์การผ่านตัวชี้วัด และขั้นตอนการใช้งานแอปพลิเคชันจัดเก็บข้อมูล' },
+                    { title: 'คู่มือการดำเนินงานโครงการแก้ไขปัญหาความยากจน (กข.คจ.) ระดับหมู่บ้าน', category: 'กองทุนชุมชน', format: 'PDF', updated: 'พ.ศ. 2569', url: '', summary: 'แนวทางการบริหารจัดการเงินทุนหมุนเวียน 280,000 บาทต่อหมู่บ้าน บทบาทหน้าที่ของคณะกรรมการ กข.คจ. และการจัดทำบัญชี' },
+                    { title: 'คู่มือการประเมินระบบมาตรฐานงานชุมชน (มชช.)', category: 'มาตรฐานงานชุมชน', format: 'PDF', updated: 'พ.ศ. 2569', url: '', summary: 'แนวทางการประเมินและรับรองมาตรฐานสำหรับผู้นำชุมชน กลุ่ม/องค์กรชุมชน เครือข่าย และชุมชน' }
+                ]
+            },
+            knowledge: {
+                badge: 'หมวดที่ 4 • KNOWLEDGE HUB',
+                title: 'คลังองค์ความรู้ และแนวปฏิบัติที่ดี (Best Practices)',
+                desc: 'รวมองค์ความรู้ นวัตกรรมชุมชน และถอดบทเรียนความสำเร็จของการพัฒนาชุมชนในจังหวัดลำปาง',
+                filters: ['ทั้งหมด', 'นวัตกรรม OTOP ลำปาง', 'เศรษฐกิจพอเพียง', 'ท่องเที่ยวชุมชน'],
+                items: [
+                    { title: 'ถอดบทเรียนความสำเร็จ: การยกระดับเซรามิกชามตราไก่บ้านศาลาเม็งสู่ตลาดส่งออก', category: 'นวัตกรรม OTOP ลำปาง', format: 'บทความ / E-Book', updated: 'พ.ศ. 2569', url: '', summary: 'การผสมผสานภูมิปัญญาดั้งเดิมของการวาดลายชามตราไก่ลำปางเข้ากับการออกแบบบรรจุภัณฑ์สมัยใหม่และการตลาดดิจิทัล' },
+                    { title: 'ต้นแบบ "โคก หนอง นา" พลิกฟื้นพื้นที่แห้งแล้งสู่ศูนย์เรียนรู้เกษตรอินทรีย์ อ.แม่เมาะ', category: 'เศรษฐกิจพอเพียง', format: 'กรณีศึกษา', updated: 'พ.ศ. 2569', url: '', summary: 'แนวทางการจัดการน้ำด้วยโคก หนอง นา โมเดล ในพื้นที่อำเภอแม่เมาะ สามารถกักเก็บน้ำใช้ได้ตลอดทั้งปี' },
+                    { title: 'เส้นทางท่องเที่ยวเชิงอนุรักษ์ OTOP นวัตวิถี จังหวัดลำปาง (42 หมู่บ้าน)', category: 'ท่องเที่ยวชุมชน', format: 'คู่มือ / Infographic', updated: 'พ.ศ. 2569', url: '', summary: 'แนะนำจุดเช็คอิน อาหารพื้นถิ่น และผลิตภัณฑ์ชุมชนเด่นในหมู่บ้านท่องเที่ยว OTOP นวัตวิถีระดับ A-D ทั้ง 13 อำเภอ' }
+                ]
+            }
+        };
+
+        // Persistent Storage
+        let districtsData = JSON.parse(localStorage.getItem('lampang_cdd_districts_v4')) || JSON.parse(JSON.stringify(defaultDistrictsData));
+        let resourcesData = JSON.parse(localStorage.getItem('lampang_cdd_resources_v4')) || JSON.parse(JSON.stringify(defaultResourcesData));
+        let isStaffAuthenticated = sessionStorage.getItem('lampang_cdd_staff_auth_v4') === 'true';
+
+        // Default sub-sheets (fallback data from Google Drive / Sheets)
+        const defaultSubSheets = {
+            motherfund: [
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'นาแก้ว', moo: '7', village: 'บ้านป่าแข', households: 400, members: 508, committees: 10, level: 'A' },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'ศาลา', moo: '6', village: 'บ้านศาลาหลวง', households: 293, members: 250, committees: 10, level: 'A' },
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'บุญนาคพัฒนา', moo: '3', village: 'บ้านหมาก', households: 279, members: 60, committees: 10, level: 'B' },
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'บุญนาคพัฒนา', moo: '4', village: 'บ้านหัววัง', households: 156, members: 45, committees: 10, level: 'B' },
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'บุญนาคพัฒนา', moo: '9', village: 'บ้านใหม่รัตนาคม', households: 129, members: 217, committees: 10, level: 'A' },
+                { district_key: 'mae_phrik', district: 'อำเภอแม่พริก', tambon: 'ผาปัง', moo: '1', village: 'บ้านนาริน', households: 50, members: 120, committees: 10, level: 'B' },
+                { district_key: 'mae_phrik', district: 'อำเภอแม่พริก', tambon: 'ผาปัง', moo: '4', village: 'บ้านห้วยไร่', households: 264, members: 264, committees: 10, level: 'B' },
+                { district_key: 'mae_phrik', district: 'อำเภอแม่พริก', tambon: 'แม่ปุ', moo: '4', village: 'บ้านโป่งขาม', households: 118, members: 118, committees: 10, level: 'A' },
+                { district_key: 'mae_phrik', district: 'อำเภอแม่พริก', tambon: 'แม่ปุ', moo: '5', village: 'บ้านวังผู', households: 90, members: 200, committees: 10, level: 'B' },
+                { district_key: 'mae_phrik', district: 'อำเภอแม่พริก', tambon: 'แม่ปุ', moo: '6', village: 'บ้านแม่ปุแพะ', households: 161, members: 250, committees: 10, level: 'B' },
+                { district_key: 'mae_mo', district: 'อำเภอแม่เมาะ', tambon: 'บ้านดง', moo: '2', village: 'บ้านดง', households: 242, members: 195, committees: 10, level: 'B' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'ทุ่งงาม', moo: '4', village: 'บ้านมั่ว', households: 432, members: 1150, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'ทุ่งงาม', moo: '2', village: 'บ้านนาบอน', households: 171, members: 407, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'ทุ่งงาม', moo: '6', village: 'บ้านดอนแก้ว', households: 223, members: 495, committees: 10, level: 'B' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'ทุ่งงาม', moo: '8', village: 'บ้านดอนงาม', households: 154, members: 368, committees: 5, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมกลาง', moo: '1', village: 'บ้านโป่งน้ำร้อน', households: 154, members: 352, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมกลาง', moo: '3', village: 'บ้านสันโป่ง', households: 214, members: 596, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมกลาง', moo: '4', village: 'บ้านเหล่ายาว', households: 308, members: 845, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมกลาง', moo: '6', village: 'บ้านฮ่องฮี', households: 214, members: 545, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมกลาง', moo: '7', village: 'บ้านนาเอี้ยง', households: 288, members: 639, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมขวา', moo: '2', village: 'บ้านปงแพ่ง', households: 130, members: 312, committees: 10, level: 'B' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมขวา', moo: '3', village: 'บ้านปงป่าป๋อ', households: 242, members: 575, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมขวา', moo: '5', village: 'บ้านแม่ผึ้ง', households: 196, members: 450, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมขวา', moo: '9', village: 'บ้านปงแล้ง', households: 134, members: 342, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมขวา', moo: '10', village: 'บ้านแม่ห้อม', households: 61, members: 132, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมขวา', moo: '11', village: 'บ้านปงประดู่', households: 195, members: 474, committees: 10, level: 'A' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมซ้าย', moo: '1', village: 'บ้านแม่ต๋ำ', households: 160, members: 357, committees: 10, level: 'B' }
+            ],
+            korkor: [
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'พิชัย', moo: '5', village: 'บ้านพิชัย', level: 'ระดับ 1', year: '2569', note: 'บริหารจัดการดีเยี่ยม' },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'นาแส่ง', moo: '2', village: 'บ้านนาแส่ง', level: 'ระดับ 1', year: '2569', note: 'ชำระคืนครบถ้วน' },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'ทุ่งผึ้ง', moo: '4', village: 'บ้านทุ่งผึ้ง', level: 'ระดับ 2', year: '2569', note: 'ต่อยอดอาชีพเกษตร' },
+                { district_key: 'ngao', district: 'อำเภองาว', tambon: 'บ้านร้อง', moo: '1', village: 'บ้านร้อง', level: 'ระดับ 2', year: '2569', note: 'ติดตามหนี้ต่อเนื่อง' },
+                { district_key: 'thoen', district: 'อำเภอเถิน', tambon: 'แม่ถอด', moo: '3', village: 'บ้านแม่ถอด', level: 'ระดับ 1', year: '2569', note: 'มีเงินสมทบเพิ่ม' },
+                { district_key: 'hang_chat', district: 'อำเภอห้างฉัตร', tambon: 'ปงยางคก', moo: '6', village: 'บ้านปงยางคก', level: 'ระดับ 1', year: '2569', note: 'บริหารโปร่งใส' },
+                { district_key: 'mae_mo', district: 'อำเภอแม่เมาะ', tambon: 'สบป้าด', moo: '2', village: 'บ้านสบป้าด', level: 'ระดับ 1', year: '2569', note: 'เข้มแข็ง' },
+                { district_key: 'mae_tha', district: 'อำเภอแม่ทะ', tambon: 'บ้านกิ่ว', moo: '4', village: 'บ้านกิ่ว', level: 'ระดับ 2', year: '2569', note: 'ปรับปรุงบัญชี' },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมซ้าย', moo: '1', village: 'บ้านเสริมซ้าย', level: 'ระดับ 2', year: '2569', note: 'ส่งเสริมกลุ่มสตรี' },
+                { district_key: 'sop_prap', district: 'อำเภอสบปราบ', tambon: 'แม่กัวะ', moo: '3', village: 'บ้านแม่กัวะ', level: 'ระดับ 2', year: '2569', note: 'อยู่ระหว่างติดตาม' },
+                { district_key: 'mae_phrik', district: 'อำเภอแม่พริก', tambon: 'ผาปัง', moo: '1', village: 'บ้านผาปัง', level: 'ระดับ 2', year: '2569', note: 'ครบกำหนดสัญญา' },
+                { district_key: 'wang_nuea', district: 'อำเภอวังเหนือ', tambon: 'ทุ่งฮั้ว', moo: '5', village: 'บ้านทุ่งฮั้ว', level: 'ระดับ 3', year: '2569', note: 'เร่งฟื้นฟูกองทุน' },
+                { district_key: 'mueang_pan', district: 'อำเภอเมืองปาน', tambon: 'เมืองปาน', moo: '2', village: 'บ้านเมืองปาน', level: 'ระดับ 1', year: '2569', note: 'คืนเงินตรงเวลา' }
+            ],
+            strongtambon: [
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'บ้านเป้า', year: '2566', level: 'ดีเยี่ยม', target_villages: 12 },
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'บ้านแลง / บุญนาคพัฒนา', year: '2567', level: 'ดีเยี่ยม', target_villages: 14 },
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'พิชัย', year: '2568', level: 'ดีมาก', target_villages: 15 },
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'บ้านเสด็จ', year: '2569', level: 'ดีมาก', target_villages: 13 },
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'บ้านเอื้อม / บ่อแฮ้ว', year: '2570', level: 'ดี', target_villages: 16 },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'ใหม่พัฒนา', year: '2566', level: 'ดีเยี่ยม', target_villages: 8 },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'นาแส่ง', year: '2567', level: 'ดีเยี่ยม', target_villages: 9 },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'ไหล่หิน', year: '2568', level: 'ดีมาก', target_villages: 7 },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'เกาะคา', year: '2569', level: 'ดีมาก', target_villages: 8 },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'ท่าผา / ลำปางหลวง', year: '2570', level: 'ดี', target_villages: 12 },
+                { district_key: 'mae_tha', district: 'อำเภอแม่ทะ', tambon: 'บ้านบอม', year: '2566', level: 'ดีเยี่ยม', target_villages: 9 },
+                { district_key: 'mae_tha', district: 'อำเภอแม่ทะ', tambon: 'หัวเสือ', year: '2567', level: 'ดีมาก', target_villages: 10 },
+                { district_key: 'mae_tha', district: 'อำเภอแม่ทะ', tambon: 'ป่าตัน', year: '2568', level: 'ดีมาก', target_villages: 8 },
+                { district_key: 'mae_tha', district: 'อำเภอแม่ทะ', tambon: 'หัวเสือ/ดอนไฟ', year: '2569', level: 'ดี', target_villages: 11 },
+                { district_key: 'mae_tha', district: 'อำเภอแม่ทะ', tambon: 'บ้านกิ่ว / น้ำโจ้', year: '2570', level: 'ดี', target_villages: 12 },
+                { district_key: 'mae_mo', district: 'อำเภอแม่เมาะ', tambon: 'นาสัก', year: '2566', level: 'ดีเยี่ยม', target_villages: 8 },
+                { district_key: 'mae_mo', district: 'อำเภอแม่เมาะ', tambon: 'สบป้าด', year: '2567', level: 'ดีเยี่ยม', target_villages: 9 },
+                { district_key: 'mae_mo', district: 'อำเภอแม่เมาะ', tambon: 'บ้านดง', year: '2568', level: 'ดีมาก', target_villages: 8 },
+                { district_key: 'mae_mo', district: 'อำเภอแม่เมาะ', tambon: 'จางเหนือ', year: '2569', level: 'ดี', target_villages: 7 },
+                { district_key: 'ngao', district: 'อำเภองาว', tambon: 'บ้านร้อง', year: '2566', level: 'ดีเยี่ยม', target_villages: 9 },
+                { district_key: 'ngao', district: 'อำเภองาว', tambon: 'ปงเตา', year: '2567', level: 'ดีมาก', target_villages: 8 },
+                { district_key: 'ngao', district: 'อำเภองาว', tambon: 'หลวงเหนือ', year: '2568', level: 'ดีมาก', target_villages: 8 },
+                { district_key: 'ngao', district: 'อำเภองาว', tambon: 'บ้านอ้อน', year: '2569', level: 'ดี', target_villages: 7 },
+                { district_key: 'ngao', district: 'อำเภองาว', tambon: 'บ้านหวด / หลวงใต้', year: '2570', level: 'ดี', target_villages: 10 },
+                { district_key: 'wang_nuea', district: 'อำเภอวังเหนือ', tambon: 'ร่องเคาะ', year: '2566', level: 'ดีมาก', target_villages: 10 },
+                { district_key: 'wang_nuea', district: 'อำเภอวังเหนือ', tambon: 'วังซ้าย', year: '2567', level: 'ดีมาก', target_villages: 10 },
+                { district_key: 'wang_nuea', district: 'อำเภอวังเหนือ', tambon: 'ทุ่งฮั้ว', year: '2568', level: 'ดี', target_villages: 9 },
+                { district_key: 'wang_nuea', district: 'อำเภอวังเหนือ', tambon: 'วังเหนือ', year: '2569', level: 'ดีมาก', target_villages: 9 },
+                { district_key: 'wang_nuea', district: 'อำเภอวังเหนือ', tambon: 'วังแก้ว', year: '2570', level: 'ดี', target_villages: 8 },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'ปงดอน', year: '2566', level: 'ดีเยี่ยม', target_villages: 8 },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'บ้านสา', year: '2567', level: 'ดีมาก', target_villages: 9 },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'เมืองมาย', year: '2568', level: 'ดีมาก', target_villages: 7 },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'ทุ่งผึ้ง', year: '2569', level: 'ดี', target_villages: 7 },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'แม่สุก', year: '2570', level: 'ดี', target_villages: 8 },
+                { district_key: 'mueang_pan', district: 'อำเภอเมืองปาน', tambon: 'เมืองปาน', year: '2566', level: 'ดีเยี่ยม', target_villages: 8 },
+                { district_key: 'mueang_pan', district: 'อำเภอเมืองปาน', tambon: 'แจ้ซ้อน', year: '2567', level: 'ดีเยี่ยม', target_villages: 8 },
+                { district_key: 'mueang_pan', district: 'อำเภอเมืองปาน', tambon: 'บ้านขอ', year: '2568', level: 'ดีมาก', target_villages: 7 },
+                { district_key: 'mueang_pan', district: 'อำเภอเมืองปาน', tambon: 'ทุ่งกว๋าว', year: '2569', level: 'ดี', target_villages: 6 },
+                { district_key: 'mueang_pan', district: 'อำเภอเมืองปาน', tambon: 'หัวเมือง', year: '2570', level: 'ดี', target_villages: 7 },
+                { district_key: 'mae_phrik', district: 'อำเภอแม่พริก', tambon: 'พระบาทวังตวง', year: '2566', level: 'ดีมาก', target_villages: 7 },
+                { district_key: 'mae_phrik', district: 'อำเภอแม่พริก', tambon: 'แม่ปุ', year: '2567', level: 'ดีมาก', target_villages: 6 },
+                { district_key: 'mae_phrik', district: 'อำเภอแม่พริก', tambon: 'ผาปัง', year: '2568', level: 'ดี', target_villages: 5 },
+                { district_key: 'mae_phrik', district: 'อำเภอแม่พริก', tambon: 'แม่พริก', year: '2569', level: 'ดี', target_villages: 7 },
+                { district_key: 'sop_prap', district: 'อำเภอสบปราบ', tambon: 'นายาง', year: '2566', level: 'ดีมาก', target_villages: 8 },
+                { district_key: 'sop_prap', district: 'อำเภอสบปราบ', tambon: 'สมัย', year: '2567', level: 'ดีมาก', target_villages: 9 },
+                { district_key: 'sop_prap', district: 'อำเภอสบปราบ', tambon: 'แม่กัวะ', year: '2568', level: 'ดี', target_villages: 7 },
+                { district_key: 'sop_prap', district: 'อำเภอสบปราบ', tambon: 'สบปราบ', year: '2569', level: 'ดี', target_villages: 9 },
+                { district_key: 'thoen', district: 'อำเภอเถิน', tambon: 'แม่มอก', year: '2566', level: 'ดีเยี่ยม', target_villages: 10 },
+                { district_key: 'thoen', district: 'อำเภอเถิน', tambon: 'แม่วะ', year: '2567', level: 'ดีเยี่ยม', target_villages: 9 },
+                { district_key: 'thoen', district: 'อำเภอเถิน', tambon: 'เวียงมอก', year: '2568', level: 'ดีมาก', target_villages: 11 },
+                { district_key: 'thoen', district: 'อำเภอเถิน', tambon: 'เถินบุรี', year: '2569', level: 'ดีมาก', target_villages: 10 },
+                { district_key: 'thoen', district: 'อำเภอเถิน', tambon: 'นาโป่ง', year: '2570', level: 'ดี', target_villages: 10 },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมกลาง', year: '2566', level: 'ดีมาก', target_villages: 8 },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมขวา', year: '2567', level: 'ดีมาก', target_villages: 9 },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'เสริมซ้าย', year: '2568', level: 'ดี', target_villages: 7 },
+                { district_key: 'soem_ngam', district: 'อำเภอเสริมงาม', tambon: 'ทุ่งงาม', year: '2569', level: 'ดี', target_villages: 8 },
+                { district_key: 'hang_chat', district: 'อำเภอห้างฉัตร', tambon: 'วอแก้ว', year: '2566', level: 'ดีเยี่ยม', target_villages: 9 },
+                { district_key: 'hang_chat', district: 'อำเภอห้างฉัตร', tambon: 'ปงยางคก', year: '2567', level: 'ดีเยี่ยม', target_villages: 10 },
+                { district_key: 'hang_chat', district: 'อำเภอห้างฉัตร', tambon: 'แม่สัน', year: '2568', level: 'ดีมาก', target_villages: 9 },
+                { district_key: 'hang_chat', district: 'อำเภอห้างฉัตร', tambon: 'ห้างฉัตร', year: '2569', level: 'ดีมาก', target_villages: 10 },
+                { district_key: 'hang_chat', district: 'อำเภอห้างฉัตร', tambon: 'หนองหล่ม', year: '2570', level: 'ดี', target_villages: 8 }
+            ],
+            nawatwithi: [
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'ท่าผา', moo: '4', village: 'ท่าผา', level: 'C', highlight: 'ธรรมชาติ' },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'ท่าผา', moo: '8', village: 'ศาลาบัวบก', level: 'B', highlight: 'หมู่บ้าน OTOP เพื่อการท่องเที่ยว' },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'นาแส่ง', moo: '1', village: 'หาดปู่ด้าย', level: 'D', highlight: 'ชุมชนท่องเที่ยว OTOP นวัตวิถี' },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'ใหม่พัฒนา', moo: '1', village: 'โป่งร้อน', level: 'B', highlight: 'D-HOPE 2563' },
+                { district_key: 'ko_kha', district: 'อำเภอเกาะคา', tambon: 'ใหม่พัฒนา', moo: '6', village: 'ทุ่งขาม', level: 'C', highlight: 'ม.เศรษฐกิจพอเพียง / SE' },
+                { district_key: 'ngao', district: 'อำเภองาว', tambon: 'บ้านร้อง', moo: '2', village: 'ร้อง', level: 'D', highlight: 'OTOP นวัตวิถี / SE' },
+                { district_key: 'ngao', district: 'อำเภองาว', tambon: 'หลวงใต้', moo: '3', village: 'น้ำล้อม', level: 'D', highlight: 'OTOP นวัตวิถี' },
+                { district_key: 'ngao', district: 'อำเภองาว', tambon: 'หลวงเหนือ', moo: '4', village: 'ดอนไชย', level: 'D', highlight: 'OTOP นวัตวิถี' },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'แจ้ห่ม', moo: '8', village: 'เด่นหนองนาว', level: 'C', highlight: 'หมู่บ้านหัตถกรรม' },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'บ้านสา', moo: '5', village: 'สามัคคี (แพสำเภา)', level: 'C', highlight: 'ธรรมชาติ' },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'บ้านสา', moo: '6', village: 'แป้นใต้', level: 'C', highlight: 'ธรรมชาติ' },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'บ้านสา', moo: '9', village: 'แป้นโป่งชัย', level: 'D', highlight: 'ท่องเที่ยวโดยชุมชน (SE)' },
+                { district_key: 'chae_hom', district: 'อำเภอแจ้ห่ม', tambon: 'วิเชตนคร', moo: '8', village: 'ใหม่เหล่ายาว', level: 'C', highlight: 'ศิลปวัฒนธรรม' },
+                { district_key: 'thoen', district: 'อำเภอเถิน', tambon: 'แม่ถอด', moo: '5', village: 'นาบ้านไร่', level: 'D', highlight: 'OTOP นวัตวิถี / SE' },
+                { district_key: 'thoen', district: 'อำเภอเถิน', tambon: 'แม่วะ', moo: '2', village: 'ท่าช้าง', level: 'C', highlight: 'หมู่บ้านเศรษฐกิจพอเพียง' },
+                { district_key: 'mueang_pan', district: 'อำเภอเมืองปาน', tambon: 'แจ้ซ้อน', moo: '1', village: 'แม่แจ๋ม', level: 'A', highlight: 'ชุมชนท่องเที่ยว OTOP นวัตวิถี' },
+                { district_key: 'mueang_pan', district: 'อำเภอเมืองปาน', tambon: 'แจ้ซ้อน', moo: '2', village: 'ศรีดอนมูล', level: 'B', highlight: 'D-HOPE 2565' },
+                { district_key: 'mueang_pan', district: 'อำเภอเมืองปาน', tambon: 'แจ้ซ้อน', moo: '5', village: 'หลวง', level: 'B', highlight: 'ชุมชนท่องเที่ยว OTOP นวัตวิถี' },
+                { district_key: 'mueang_pan', district: 'อำเภอเมืองปาน', tambon: 'แจ้ซ้อน', moo: '7', village: 'ป่าเหมี้ยง', level: 'A', highlight: 'หมู่บ้าน OTOP เพื่อการท่องเที่ยว' },
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'พิชัย', moo: '5', village: 'ต้นต้อง', level: 'B', highlight: 'ท่องเที่ยวโดยชุมชน (SE)' },
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'เวียงเหนือ', moo: '-', village: 'ชุมชนท่ามะโอ', level: 'A', highlight: 'ชุมชนท่องเที่ยว OTOP นวัตวิถี' },
+                { district_key: 'mueang', district: 'อำเภอเมืองลำปาง', tambon: 'สบตุ๋ย', moo: '-', village: 'ชุมชนรถไฟนครลำปาง', level: 'A', highlight: 'D-HOPE 2563' },
+                { district_key: 'mae_tha', district: 'อำเภอแม่ทะ', tambon: 'นาครัว', moo: '12', village: 'หลุกใต้', level: 'B', highlight: 'D-HOPE 2564' },
+                { district_key: 'mae_tha', district: 'อำเภอแม่ทะ', tambon: 'บ้านกิ่ว', moo: '1', village: 'กิ่วหลวง', level: 'C', highlight: 'ส่งเสริมการท่องเที่ยว' },
+                { district_key: 'mae_tha', district: 'อำเภอแม่ทะ', tambon: 'วังเงิน', moo: '1', village: 'ปงป่าเป้า', level: 'C', highlight: 'ส่งเสริมการท่องเที่ยว' }
+            ]
+        };
+
+        let subSheetsData = JSON.parse(localStorage.getItem('lampang_cdd_subsheets_v4')) || JSON.parse(JSON.stringify(defaultSubSheets));
+        let subTableSearch = '';
+        let subTableLevelFilter = 'ALL';
+
+        function saveToLocalStorage() {
+            localStorage.setItem('lampang_cdd_districts_v4', JSON.stringify(districtsData));
+            localStorage.setItem('lampang_cdd_resources_v4', JSON.stringify(resourcesData));
+            localStorage.setItem('lampang_cdd_subsheets_v4', JSON.stringify(subSheetsData));
+        }
+
+        // App State
+        let currentView = 'home';
+        let selectedDistrict = 'all';
+        let selectedCategory = 'basic';
+        let activeChartInstance = null;
+        let currentResourceType = 'forms';
+        let currentResFilter = 'ทั้งหมด';
+
+        function navigateTo(viewName) {
+            currentView = viewName;
+            ['view-home', 'sub-navbar', 'view-database', 'view-resources', 'view-admin'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+
+            document.querySelectorAll('.nav-pill').forEach(pill => {
+                pill.className = 'nav-pill px-3 py-1.5 rounded-lg text-xs font-heading font-semibold bg-white/15 text-pink-100 hover:bg-white/25 transition whitespace-nowrap';
+            });
+
+            if (viewName === 'home') {
+                document.getElementById('view-home').classList.remove('hidden');
+            } else if (viewName === 'admin') {
+                document.getElementById('view-admin').classList.remove('hidden');
+                initGoogleSheetsPanel();
+            } else {
+                document.getElementById('sub-navbar').classList.remove('hidden');
+                const activePill = document.getElementById(`nav-pill-${viewName}`);
+                if (activePill) {
+                    activePill.className = 'nav-pill px-3 py-1.5 rounded-lg text-xs font-heading font-semibold bg-amber-300 text-cdd-dark shadow-sm transition whitespace-nowrap';
+                }
+
+                if (viewName === 'database') {
+                    document.getElementById('sub-navbar-subtitle').textContent = 'ระบบรายงานสถิติข้อมูลการพัฒนาชุมชน (13 อำเภอ • 12 หมวดหมู่)';
+                    document.getElementById('view-database').classList.remove('hidden');
+                    renderDatabaseView();
+                } else {
+                    currentResourceType = viewName;
+                    document.getElementById('sub-navbar-subtitle').textContent = resourcesData[viewName].title;
+                    document.getElementById('view-resources').classList.remove('hidden');
+                    renderResourcesView(viewName);
+                }
+            }
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Staff Portal & Auth
+        function openStaffPortal() {
+            if (isStaffAuthenticated) {
+                navigateTo('admin');
+            } else {
+                document.getElementById('loginErrorMsg').classList.add('hidden');
+                document.getElementById('staffPassword').value = '';
+                document.getElementById('staffLoginModal').classList.remove('hidden');
+            }
+        }
+        function closeStaffLoginModal() {
+            document.getElementById('staffLoginModal').classList.add('hidden');
+        }
+        function verifyStaffLogin() {
+            const pass = document.getElementById('staffPassword').value.trim();
+            if (pass === 'Cddlampang70') {
+                isStaffAuthenticated = true;
+                sessionStorage.setItem('lampang_cdd_staff_auth_v4', 'true');
+                closeStaffLoginModal();
+                showToast('เข้าสู่ระบบเจ้าหน้าที่สำเร็จ');
+                navigateTo('admin');
+            } else {
+                document.getElementById('loginErrorMsg').classList.remove('hidden');
+            }
+        }
+        function logoutStaff() {
+            isStaffAuthenticated = false;
+            sessionStorage.removeItem('lampang_cdd_staff_auth_v4');
+            showToast('ออกจากระบบเรียบร้อยแล้ว');
+            navigateTo('home');
+        }
+
+        function initGoogleSheetsPanel() {
+            document.getElementById('gsheetUrlDatabase').value = localStorage.getItem('lampang_gsheet_db_url_v4') || DEFAULT_GSHEET_DB_URL;
+            document.getElementById('gsheetUrlResources').value = localStorage.getItem('lampang_gsheet_res_url_v4') || DEFAULT_GSHEET_RES_URL;
+            document.getElementById('gsheetUrlMotherfund').value = localStorage.getItem('lampang_gsheet_motherfund_url_v4') || '';
+            document.getElementById('gsheetUrlKorkor').value = localStorage.getItem('lampang_gsheet_korkor_url_v4') || '';
+            document.getElementById('gsheetUrlStrongtambon').value = localStorage.getItem('lampang_gsheet_strongtambon_url_v4') || '';
+            document.getElementById('gsheetUrlNawatwithi').value = localStorage.getItem('lampang_gsheet_nawatwithi_url_v4') || '';
+            const lastSync = localStorage.getItem('lampang_gsheet_last_sync_v4');
+            if (lastSync) document.getElementById('lastSyncTimestamp').textContent = `ซิงค์ล่าสุด: ${lastSync}`;
+            lucide.createIcons();
+        }
+
+        function resetToDefaultData() {
+            districtsData = JSON.parse(JSON.stringify(defaultDistrictsData));
+            resourcesData = JSON.parse(JSON.stringify(defaultResourcesData));
+            saveToLocalStorage();
+            localStorage.removeItem('lampang_gsheet_last_sync_v4');
+            document.getElementById('lastSyncTimestamp').textContent = '';
+            showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว');
+        }
+
+        // CSV Parser supporting quoted values
+        function parseCSVText(text) {
+            const cleanText = text.replace(/^\uFEFF/, '');
+            const lines = cleanText.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+            if (lines.length < 2) return [];
+            const parseLine = (line) => {
+                const cols = [];
+                let cur = '', inQuotes = false;
+                for (let i = 0; i < line.length; i++) {
+                    const ch = line[i];
+                    if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+                    else if (ch === '"') { inQuotes = !inQuotes; }
+                    else if (ch === ',' && !inQuotes) { cols.push(cur.trim()); cur = ''; }
+                    else { cur += ch; }
+                }
+                cols.push(cur.trim());
+                return cols;
+            };
+            const headers = parseLine(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
+            return lines.slice(1).map(line => {
+                const cols = parseLine(line);
+                const obj = {};
+                headers.forEach((h, idx) => { obj[h] = (cols[idx] || '').replace(/^"|"$/g, '').trim(); });
+                return obj;
+            });
+        }
+
+        async function syncFromGoogleSheet(type, silent = false) {
+            const configMap = {
+                database: { input: 'gsheetUrlDatabase', key: 'lampang_gsheet_db_url_v4' },
+                resources: { input: 'gsheetUrlResources', key: 'lampang_gsheet_res_url_v4' },
+                motherfund: { input: 'gsheetUrlMotherfund', key: 'lampang_gsheet_motherfund_url_v4' },
+                korkor: { input: 'gsheetUrlKorkor', key: 'lampang_gsheet_korkor_url_v4' },
+                strongtambon: { input: 'gsheetUrlStrongtambon', key: 'lampang_gsheet_strongtambon_url_v4' },
+                nawatwithi: { input: 'gsheetUrlNawatwithi', key: 'lampang_gsheet_nawatwithi_url_v4' }
+            };
+            const cfg = configMap[type];
+            if (!cfg) return;
+            const url = (document.getElementById(cfg.input)?.value || '').trim() || localStorage.getItem(cfg.key);
+            if (!url) { if (!silent) showToast('กรุณาวางลิงก์ CSV ก่อนกดซิงค์'); return; }
+            localStorage.setItem(cfg.key, url);
+            if (!silent) showToast('กำลังดึงข้อมูลจาก Google Sheets...');
+            try {
+                const res = await fetch(url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now());
+                if (!res.ok) throw new Error('Fetch failed');
+                const rows = parseCSVText(await res.text());
+                if (type === 'database') {
+                    rows.forEach(r => {
+                        const k = r.district_key;
+                        if (k && districtsData[k]) {
+                            const d = districtsData[k];
+                            if (r.district_name) d.name = r.district_name;
+                            if (r.area) d.area = r.area;
+                            if (r.phone) d.phone = r.phone;
+                            if (r.jpt_surveyed) d.jpt.surveyed = Number(r.jpt_surveyed);
+                            if (r.otop_groups) d.otop.groups = Number(r.otop_groups);
+                            if (r.korkor_villages) d.korkor.villages = Number(r.korkor_villages);
+                        }
+                    });
+                } else if (type === 'resources') {
+                    const grouped = { forms: [], manuals: [], knowledge: [] };
+                    rows.forEach(r => {
+                        const mod = (r.module_type || '').toLowerCase().trim();
+                        if (grouped[mod] && r.title) {
+                            grouped[mod].push({
+                                category: r.category || 'ทั่วไป',
+                                title: r.title, format: r.format || 'PDF',
+                                updated: r.updated || 'พ.ศ. 2569',
+                                url: r.url || '', summary: r.summary || ''
+                            });
+                        }
+                    });
+                    ['forms', 'manuals', 'knowledge'].forEach(mod => {
+                        if (grouped[mod].length > 0) {
+                            resourcesData[mod].items = grouped[mod];
+                            resourcesData[mod].filters = ['ทั้งหมด', ...new Set(grouped[mod].map(i => i.category))];
+                        }
+                    });
+                } else if (type === 'motherfund' && rows.length > 0) {
+                    subSheetsData.motherfund = rows.map(r => ({
+                        district_key: (r.district_key || 'mueang').toLowerCase(),
+                        district: r.อำเภอ || r.district || '',
+                        tambon: r.ตำบล || r.tambon || '',
+                        moo: r.หมู่ที่ || r.moo || '-',
+                        village: r.หมู่บ้าน || r.village || '',
+                        households: Number(r.ครัวเรือนทั้งสิ้น || r.households || 0),
+                        members: Number(r.สมาชิก || r.members || 0),
+                        committees: Number(r.คณะกรรมการ || r.committees || 0),
+                        level: r.ระดับ || r.level || 'B'
+                    }));
+                } else if (type === 'korkor' && rows.length > 0) {
+                    subSheetsData.korkor = rows.map(r => ({
+                        district_key: (r.district_key || 'mueang').toLowerCase(),
+                        district: r.อำเภอ || r.district || '',
+                        tambon: r.ตำบล || r.tambon || '',
+                        moo: r.หมู่ที่ || r.moo || '-',
+                        village: r.หมู่บ้าน || r.village || '',
+                        level: r.ระดับศักยภาพ || r.level || 'ระดับ 2',
+                        year: r.ปีงบประมาณ || r.year || '2569',
+                        note: r.หมายเหตุ || r.note || ''
+                    }));
+                } else if (type === 'strongtambon' && rows.length > 0) {
+                    subSheetsData.strongtambon = rows.map(r => ({
+                        district_key: (r.district_key || 'mueang').toLowerCase(),
+                        district: r.อำเภอ || r.district || '',
+                        tambon: r.ตำบล || r.tambon || '',
+                        year: r.ปี || r.year || '2569',
+                        level: r.ระดับ || r.level || 'ดี',
+                        target_villages: Number(r.หมู่บ้านเป้าหมาย || r.target_villages || 0)
+                    }));
+                } else if (type === 'nawatwithi' && rows.length > 0) {
+                    subSheetsData.nawatwithi = rows.map(r => ({
+                        district_key: (r.district_key || 'mueang').toLowerCase(),
+                        district: r.อำเภอ || r.district || '',
+                        tambon: r.ตำบล || r.tambon || '',
+                        moo: r.หมู่ที่ || r.moo || '-',
+                        village: r.หมู่บ้าน || r.village || '',
+                        level: r.ระดับ || r.level || 'C',
+                        highlight: r.จุดเด่น || r.highlight || ''
+                    }));
+                }
+                saveToLocalStorage();
+                const nowStr = new Date().toLocaleString('th-TH');
+                localStorage.setItem('lampang_gsheet_last_sync_v4', nowStr);
+                const ts = document.getElementById('lastSyncTimestamp');
+                if (ts) ts.textContent = `ซิงค์ล่าสุด: ${nowStr}`;
+                if (!silent) showToast('อัปเดตข้อมูลจาก Google Sheets สำเร็จ');
+            } catch (err) {
+                if (!silent) showToast('ไม่สามารถดึงข้อมูลตรงได้ กรุณาตรวจสอบสิทธิ์ Publish to web (CSV)');
+            }
+        }
+
+        async function syncAllConfiguredSheets() {
+            for (const t of ['database', 'resources', 'motherfund', 'korkor', 'strongtambon', 'nawatwithi']) {
+                await syncFromGoogleSheet(t, true);
+            }
+            showToast('ซิงค์ข้อมูลทั้งหมดเสร็จสิ้น');
+        }
+
+        // Database View Controls
+        function initDatabaseControls() {
+            const pillsContainer = document.getElementById('districtPillsContainer');
+            const districtKeys = Object.keys(districtsData).filter(k => k !== 'all');
+            pillsContainer.innerHTML = districtKeys.map((key, idx) => `
+                <button onclick="selectDistrict('${key}')" id="pill-${key}" 
+                    class="district-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-pink-50 text-cdd-dark hover:bg-pink-100 border border-pink-100 transition">
+                    ${idx + 1}. ${districtsData[key].shortName}
+                </button>
+            `).join('');
+
+            const catGrid = document.getElementById('categoryButtonsGrid');
+            catGrid.innerHTML = dataCategories.map(cat => `
+                <button onclick="selectCategory('${cat.id}')" id="cat-btn-${cat.id}" 
+                    class="cat-btn flex items-center gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-heading font-semibold border transition">
+                    <i data-lucide="${cat.icon}" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">${cat.label}</span>
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function resetMapZoom() { selectDistrict('all'); }
+
+        function selectDistrict(districtKey) {
+            selectedDistrict = districtKey;
+            const svg = document.getElementById('lampangSvgMap');
+            if (svg) svg.setAttribute('viewBox', districtZoomBoxes[districtKey] || districtZoomBoxes.all);
+
+            document.querySelectorAll('.district-shape').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.district-label').forEach(el => el.classList.remove('active'));
+            if (districtKey !== 'all') {
+                document.getElementById(`map-${districtKey}`)?.classList.add('active');
+                document.getElementById(`lbl-${districtKey}`)?.classList.add('active');
+            }
+
+            document.querySelectorAll('.district-pill').forEach(btn => {
+                btn.className = 'district-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-pink-50 text-cdd-dark hover:bg-pink-100 border border-pink-100 transition';
+            });
+            const btnAll = document.getElementById('btn-all-province');
+            if (districtKey === 'all') {
+                btnAll.className = 'px-3 py-1.5 rounded-xl bg-cdd-rose text-white font-heading font-semibold text-xs shadow-sm transition flex items-center gap-1.5 ring-2 ring-amber-300';
+            } else {
+                btnAll.className = 'px-3 py-1.5 rounded-xl bg-pink-50 text-cdd-dark hover:bg-pink-100 font-heading font-semibold text-xs transition flex items-center gap-1.5';
+                const activePill = document.getElementById(`pill-${districtKey}`);
+                if (activePill) activePill.className = 'district-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-cdd-rose text-amber-200 border border-cdd-rose shadow-sm transition';
+            }
+            document.getElementById('selectedAreaTitle').textContent = districtsData[districtKey].name;
+            renderCategoryContent();
+        }
+
+        function selectCategory(categoryId) {
+            selectedCategory = categoryId;
+            subTableSearch = '';
+            subTableLevelFilter = 'ALL';
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = 'cat-btn flex items-center gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-heading font-semibold bg-pink-50/60 text-slate-700 hover:bg-pink-100 hover:text-cdd-rose border border-pink-100 transition';
+            });
+            const activeBtn = document.getElementById(`cat-btn-${categoryId}`);
+            if (activeBtn) activeBtn.className = 'cat-btn flex items-center gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-heading font-semibold bg-cdd-rose text-amber-200 border border-cdd-rose shadow-md transition';
+            renderCategoryContent();
+        }
+
+        function renderDatabaseView() {
+            selectDistrict(selectedDistrict);
+            selectCategory(selectedCategory);
+        }
+
+        function showMapTooltip(districtKey) {
+            const dist = districtsData[districtKey];
+            if (!dist) return;
+            document.getElementById('tooltipTitle').textContent = dist.name;
+            document.getElementById('tooltipSub').textContent = `${dist.tambons} ตำบล • ${dist.villages} หมู่บ้าน`;
+            document.getElementById('mapTooltip').classList.remove('hidden');
+        }
+        function hideMapTooltip() { document.getElementById('mapTooltip').classList.add('hidden'); }
+
+        // Render Content for Basic Info + 12 Categories
+        function renderCategoryContent() {
+            const panel = document.getElementById('categoryDataPanel');
+            const d = districtsData[selectedDistrict];
+            if (activeChartInstance) { activeChartInstance.destroy(); activeChartInstance = null; }
+
+            let html = '';
+            switch (selectedCategory) {
+                case 'basic':
+                    html = `
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between border-b border-pink-50 pb-3">
+                                <h3 class="text-lg font-bold text-cdd-rose flex items-center gap-2">
+                                    <i data-lucide="info" class="w-5 h-5 text-amber-500"></i> ข้อมูลพื้นฐานและติดต่อหน่วยงาน (${d.shortName})
+                                </h3>
+                            </div>
+                            <div class="soft-pink-gradient border border-pink-200 rounded-2xl p-4">
+                                <p class="text-xs font-bold text-cdd-rose uppercase">คำขวัญประจำพื้นที่</p>
+                                <p class="text-sm sm:text-base font-heading font-semibold text-cdd-dark mt-1">"${d.motto}"</p>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="p-3.5 rounded-2xl bg-pink-50/40 border border-pink-100"><p class="text-xs text-slate-500">ขนาดพื้นที่</p><p class="text-base sm:text-lg font-bold text-slate-900 font-heading mt-0.5">${d.area}</p></div>
+                                <div class="p-3.5 rounded-2xl bg-pink-50/40 border border-pink-100"><p class="text-xs text-slate-500">การปกครอง</p><p class="text-base sm:text-lg font-bold text-cdd-rose font-heading mt-0.5">${d.tambons} ตำบล ${d.villages} ม.</p></div>
+                                <div class="p-3.5 rounded-2xl bg-pink-50/40 border border-pink-100"><p class="text-xs text-slate-500">จำนวนครัวเรือน</p><p class="text-base sm:text-lg font-bold text-slate-900 font-heading mt-0.5">${d.households.toLocaleString()}</p></div>
+                                <div class="p-3.5 rounded-2xl bg-pink-50/40 border border-pink-100"><p class="text-xs text-slate-500">ประชากรรวม</p><p class="text-base sm:text-lg font-bold text-slate-900 font-heading mt-0.5">${d.population.toLocaleString()} คน</p></div>
+                            </div>
+                            <div class="rounded-2xl border border-pink-100 overflow-hidden">
+                                <div class="bg-pink-50 px-4 py-2.5 border-b border-pink-100 font-heading font-semibold text-xs text-cdd-dark">ช่องทางติดต่อหน่วยงาน</div>
+                                <div class="p-4 space-y-2 text-sm">
+                                    <div class="flex flex-col sm:flex-row sm:justify-between py-1 border-b border-pink-50"><span class="text-slate-500">หัวหน้าส่วนราชการ:</span><span class="font-semibold text-slate-900">${d.head}</span></div>
+                                    <div class="flex flex-col sm:flex-row sm:justify-between py-1 border-b border-pink-50"><span class="text-slate-500">ที่อยู่สำนักงาน:</span><span class="font-medium text-slate-800">${d.office}</span></div>
+                                    <div class="flex flex-col sm:flex-row sm:justify-between py-1"><span class="text-slate-500">เบอร์โทรศัพท์:</span><span class="font-bold text-cdd-rose">${d.phone}</span></div>
+                                </div>
+                            </div>
+                        </div>`;
+                    break;
+                case 'otop':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="award" class="w-5 h-5 text-amber-500"></i> ผลิตภัณฑ์ OTOP (${d.shortName})</h3>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100"><p class="text-xs text-cdd-rose font-semibold">กลุ่มผู้ผลิต</p><p class="text-xl font-bold text-slate-900 font-heading mt-1">${d.otop.groups.toLocaleString()} กลุ่ม</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-amber-800 font-semibold">ผลิตภัณฑ์</p><p class="text-xl font-bold text-slate-900 font-heading mt-1">${d.otop.products.toLocaleString()} รายการ</p></div>
+                                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100"><p class="text-xs text-rose-800 font-semibold">ยอดจำหน่ายสะสม</p><p class="text-xl font-bold text-cdd-rose font-heading mt-1">${d.otop.sales.toLocaleString()} ลบ.</p></div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-pink-50/40 border border-pink-100"><p class="text-xs font-bold text-slate-600 mb-1">ผลิตภัณฑ์เด่น:</p><p class="text-sm text-cdd-dark font-semibold">${d.otop.highlight}</p></div>
+                            <div class="h-52 w-full"><canvas id="categoryChart"></canvas></div>
+                        </div>`;
+                    break;
+                case 'korkor':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="coins" class="w-5 h-5 text-amber-500"></i> โครงการแก้ไขปัญหาความยากจน (กข.คจ.) - ${d.shortName}</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100"><p class="text-xs text-slate-600">หมู่บ้านเป้าหมาย</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${d.korkor.villages} หมู่บ้าน</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-slate-600">เงินทุนหมุนเวียนรวม</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.korkor.fund.toFixed(2)} ล้านบาท</p></div>
+                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-xs text-slate-600">ครัวเรือนเป้าหมาย</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.korkor.households.toLocaleString()} ครัวเรือน</p></div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="text-xs text-slate-600">อัตราการชำระคืน</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">ร้อยละ ${d.korkor.repayment}</p></div>
+                            </div>
+                        </div>`;
+                    break;
+                case 'khoknongna':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="sprout" class="w-5 h-5 text-emerald-600"></i> โคก หนอง นา โมเดล (${d.shortName})</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200"><p class="text-xs text-emerald-800">แปลงต้นแบบ</p><p class="text-xl font-bold text-slate-900 font-heading mt-1">${d.khoknongna.plots.toLocaleString()} แปลง</p></div>
+                                <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-100"><p class="text-xs text-slate-600">พื้นที่รวม</p><p class="text-xl font-bold text-slate-900 font-heading mt-1">${d.khoknongna.areaRai.toLocaleString()} ไร่</p></div>
+                                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-amber-800">ศูนย์เรียนรู้</p><p class="text-xl font-bold text-amber-700 font-heading mt-1">${d.khoknongna.learningCenters} แห่ง</p></div>
+                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-xs text-slate-600">ผ่านเกณฑ์ประเมิน</p><p class="text-xl font-bold text-cdd-rose font-heading mt-1">${d.khoknongna.successRate}%</p></div>
+                            </div>
+                        </div>`;
+                    break;
+                case 'jpt':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="clipboard-check" class="w-5 h-5 text-amber-500"></i> ข้อมูลความจำเป็นพื้นฐาน (จปฐ.) เป้าหมายปี 2570 - ${d.shortName}</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-200"><p class="text-xs text-cdd-rose font-semibold">เป้าหมายครัวเรือนจัดเก็บปี 2570</p><p class="text-xl font-bold text-slate-900 font-heading mt-1">${d.jpt.surveyed.toLocaleString()} ครัวเรือน</p></div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="text-xs text-emerald-800 font-semibold">รายได้เฉลี่ย (คน/ปี)</p><p class="text-xl font-bold text-emerald-700 font-heading mt-1">${d.jpt.avgIncome.toLocaleString()} บาท</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-amber-800 font-semibold">อัตราผ่านเกณฑ์ 5 หมวด</p><p class="text-xl font-bold text-amber-700 font-heading mt-1">ร้อยละ ${d.jpt.passRate}</p></div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200"><p class="text-xs font-bold text-rose-800">ประเด็นที่ต้องเร่งส่งเสริม:</p><p class="text-sm font-semibold text-slate-800 mt-1">${d.jpt.topIssue}</p></div>
+                        </div>`;
+                    break;
+                case 'womenfund':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="heart-handshake" class="w-5 h-5 text-pink-600"></i> กองทุนพัฒนาบทบาทสตรี (${d.shortName})</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-200"><p class="text-xs text-pink-800 font-semibold">สมาชิกบุคคลธรรมดา</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.womenfund.members.toLocaleString()} ราย</p></div>
+                                <div class="p-4 rounded-2xl bg-fuchsia-50 border border-fuchsia-100"><p class="text-xs text-fuchsia-800 font-semibold">สมาชิกองค์กรสตรี</p><p class="text-2xl font-bold text-fuchsia-800 font-heading mt-1">${d.womenfund.orgs.toLocaleString()} องค์กร</p></div>
+                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-xs text-slate-600">โครงการอาชีพที่อนุมัติ</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.womenfund.projects.toLocaleString()} โครงการ</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-amber-800 font-semibold">วงเงินอนุมัติสะสม</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.womenfund.budget.toFixed(2)} ล้านบาท</p></div>
+                            </div>
+                        </div>`;
+                    break;
+                case 'motherfund':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="crown" class="w-5 h-5 text-amber-500"></i> กองทุนแม่ของแผ่นดิน (${d.shortName})</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200"><p class="text-xs text-blue-800">หมู่บ้านกองทุนแม่ฯ</p><p class="text-xl font-bold text-slate-900 font-heading mt-1">${d.motherfund.villages} แห่ง</p></div>
+                                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200"><p class="text-xs text-amber-800">เงินขวัญถุงพระราชทาน</p><p class="text-xl font-bold text-amber-700 font-heading mt-1">${d.motherfund.royalFund.toFixed(2)} ลบ.</p></div>
+                                <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-200"><p class="text-xs text-cdd-rose">เงินสมทบทุนปัญญา</p><p class="text-xl font-bold text-cdd-rose font-heading mt-1">${d.motherfund.wisdomFund.toFixed(2)} ลบ.</p></div>
+                                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200"><p class="text-xs text-emerald-800">กองทุนระดับ A</p><p class="text-xl font-bold text-emerald-700 font-heading mt-1">${d.motherfund.gradeA}%</p></div>
+                            </div>
+                            ${renderSubSheetTableHtml('motherfund')}
+                        </div>`;
+                    break;
+                case 'korkor':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="coins" class="w-5 h-5 text-amber-500"></i> โครงการแก้ไขปัญหาความยากจน (กข.คจ.) - ${d.shortName}</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100"><p class="text-xs text-slate-600">หมู่บ้านเป้าหมาย</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${d.korkor.villages} หมู่บ้าน</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-slate-600">เงินทุนหมุนเวียนรวม</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.korkor.fund.toFixed(2)} ล้านบาท</p></div>
+                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-xs text-slate-600">ครัวเรือนเป้าหมาย</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.korkor.households.toLocaleString()} ครัวเรือน</p></div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="text-xs text-slate-600">อัตราการชำระคืน</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">ร้อยละ ${d.korkor.repayment}</p></div>
+                            </div>
+                            ${renderSubSheetTableHtml('korkor')}
+                        </div>`;
+                    break;
+                case 'mchch':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-amber-500"></i> ระบบมาตรฐานงานชุมชน (มชช.) - ${d.shortName}</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100 text-center"><p class="text-xs text-cdd-rose font-semibold">ผู้นำชุมชน</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.mchch.leaders}</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100 text-center"><p class="text-xs text-amber-800 font-semibold">กลุ่ม/องค์กร</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.mchch.groups}</p></div>
+                                <div class="p-4 rounded-2xl bg-fuchsia-50 border border-fuchsia-100 text-center"><p class="text-xs text-fuchsia-800 font-semibold">เครือข่าย</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.mchch.networks}</p></div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 text-center"><p class="text-xs text-emerald-800 font-semibold">ชุมชน</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.mchch.communities}</p></div>
+                            </div>
+                        </div>`;
+                    break;
+                case 'savings':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="piggy-bank" class="w-5 h-5 text-amber-500"></i> กลุ่มออมทรัพย์เพื่อการผลิต (${d.shortName})</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100"><p class="text-xs text-cdd-rose font-semibold">จำนวนกลุ่มออมทรัพย์ฯ</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.savings.groups.toLocaleString()} กลุ่ม</p></div>
+                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-xs text-slate-600">สมาชิกรวม</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.savings.members.toLocaleString()} คน</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-amber-800 font-semibold">เงินสัจจะสะสม</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.savings.savingsMillion.toFixed(1)} ล้านบาท</p></div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="text-xs text-emerald-800 font-semibold">จัดสวัสดิการ</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">${d.savings.welfareMillion.toFixed(1)} ล้านบาท</p></div>
+                            </div>
+                        </div>`;
+                    break;
+                case 'strongtambon':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="building-2" class="w-5 h-5 text-amber-500"></i> ตำบลเข้มแข็งตามหลักปรัชญาของเศรษฐกิจพอเพียง (${d.shortName})</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center"><p class="text-xs text-slate-500">ตำบลเป้าหมาย</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.strongtambon.total}</p></div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center"><p class="text-xs text-emerald-800 font-semibold">ดีเยี่ยม</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">${d.strongtambon.excellent}</p></div>
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-200 text-center"><p class="text-xs text-cdd-rose font-semibold">ดีมาก</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${d.strongtambon.veryGood}</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center"><p class="text-xs text-amber-800 font-semibold">ดี</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.strongtambon.good}</p></div>
+                            </div>
+                            <div class="h-48 w-full"><canvas id="categoryChart"></canvas></div>
+                            ${renderSubSheetTableHtml('strongtambon')}
+                        </div>`;
+                    break;
+                case 'sufficiency':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="leaf" class="w-5 h-5 text-emerald-600"></i> หมู่บ้านเศรษฐกิจพอเพียง (${d.shortName})</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200"><p class="text-xs text-emerald-800 font-semibold">หมู่บ้านทั้งหมดในพื้นที่</p><p class="text-3xl font-bold text-slate-900 font-heading mt-1">${d.sufficiency.villages} หมู่บ้าน</p></div>
+                                <div class="p-5 rounded-2xl bg-pink-50 border border-pink-200"><p class="text-xs text-cdd-rose font-semibold">หมู่บ้านเศรษฐกิจพอเพียงต้นแบบ</p><p class="text-3xl font-bold text-cdd-rose font-heading mt-1">${d.sufficiency.certified} แห่ง</p></div>
+                            </div>
+                            <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">หมายเหตุ: ${d.sufficiency.note}</p>
+                        </div>`;
+                    break;
+                case 'nawatwithi':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="compass" class="w-5 h-5 text-amber-500"></i> หมู่บ้านท่องเที่ยว OTOP นวัตวิถี (${d.shortName})</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                                <div class="p-3.5 rounded-2xl bg-cdd-dark text-white text-center"><p class="text-[11px] text-pink-200">รวมทั้งหมด</p><p class="text-2xl font-bold font-heading mt-1">${d.nawatwithi.total}</p></div>
+                                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center"><p class="text-[11px] text-emerald-800 font-bold">ระดับ A</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">${d.nawatwithi.gradeA}</p></div>
+                                <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-200 text-center"><p class="text-[11px] text-cdd-rose font-bold">ระดับ B</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${d.nawatwithi.gradeB}</p></div>
+                                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-center"><p class="text-[11px] text-amber-800 font-bold">ระดับ C</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.nawatwithi.gradeC}</p></div>
+                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center"><p class="text-[11px] text-slate-600 font-bold">ระดับ D</p><p class="text-2xl font-bold text-slate-700 font-heading mt-1">${d.nawatwithi.gradeD}</p></div>
+                            </div>
+                            <div class="h-48 w-full"><canvas id="categoryChart"></canvas></div>
+                            ${renderSubSheetTableHtml('nawatwithi')}
+                        </div>`;
+                    break;
+            }
+
+            panel.innerHTML = html;
+            lucide.createIcons();
+
+            if (selectedCategory === 'otop') {
+                activeChartInstance = new Chart(document.getElementById('categoryChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['5 ดาว', '4 ดาว', '3 ดาว', '2 ดาว', '1 ดาว'],
+                        datasets: [{ label: 'จำนวนผลิตภัณฑ์', data: d.otop.stars, backgroundColor: ['#BE185D', '#DB2777', '#F472B6', '#F59E0B', '#FDE68A'], borderRadius: 8 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+            } else if (selectedCategory === 'strongtambon') {
+                activeChartInstance = new Chart(document.getElementById('categoryChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['ดีเยี่ยม', 'ดีมาก', 'ดี'],
+                        datasets: [{ data: [d.strongtambon.excellent, d.strongtambon.veryGood, d.strongtambon.good], backgroundColor: ['#10B981', '#DB2777', '#F59E0B'], borderWidth: 2, borderColor: '#fff' }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '60%' }
+                });
+            } else if (selectedCategory === 'nawatwithi') {
+                activeChartInstance = new Chart(document.getElementById('categoryChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['ระดับ A', 'ระดับ B', 'ระดับ C', 'ระดับ D'],
+                        datasets: [{ label: 'จำนวนหมู่บ้าน', data: [d.nawatwithi.gradeA, d.nawatwithi.gradeB, d.nawatwithi.gradeC, d.nawatwithi.gradeD], backgroundColor: ['#10B981', '#EC4899', '#F59E0B', '#94A3B8'], borderRadius: 8 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+            }
+        }
+
+        // Sub-sheet table renderer for village/tambon details under summary cards
+        function renderSubSheetTableHtml(type) {
+            const rows = (subSheetsData[type] || []).filter(r => selectedDistrict === 'all' || r.district_key === selectedDistrict);
+            const q = subTableSearch.toLowerCase().trim();
+            const levels = type === 'motherfund' ? ['ALL', 'A', 'B']
+                : type === 'nawatwithi' ? ['ALL', 'A', 'B', 'C', 'D']
+                : type === 'korkor' ? ['ALL', 'ระดับ 1', 'ระดับ 2', 'ระดับ 3']
+                : ['ALL', 'ดีเยี่ยม', 'ดีมาก', 'ดี'];
+
+            const filtered = rows.filter(r => {
+                const matchLevel = subTableLevelFilter === 'ALL' || (r.level || '').includes(subTableLevelFilter);
+                const matchText = !q || [r.district, r.tambon, r.village, r.highlight, r.note].some(v => (v || '').toLowerCase().includes(q));
+                return matchLevel && matchText;
+            });
+
+            const titles = {
+                motherfund: 'รายชื่อหมู่บ้านกองทุนแม่ของแผ่นดิน',
+                korkor: 'รายชื่อหมู่บ้านโครงการ กข.คจ.',
+                strongtambon: 'ทะเบียนตำบลเข้มแข็งตามหลักปรัชญาของเศรษฐกิจพอเพียง',
+                nawatwithi: 'รายชื่อหมู่บ้านท่องเที่ยว OTOP นวัตวิถี'
+            };
+
+            let thead = '';
+            let tbody = '';
+            if (type === 'motherfund') {
+                thead = '<tr><th class="py-2.5 px-3 text-left">อำเภอ</th><th class="py-2.5 px-3 text-left">ตำบล</th><th class="py-2.5 px-3 text-center">หมู่ที่</th><th class="py-2.5 px-3 text-left">หมู่บ้าน</th><th class="py-2.5 px-3 text-right">ครัวเรือน</th><th class="py-2.5 px-3 text-right">สมาชิก</th><th class="py-2.5 px-3 text-center">ระดับ</th></tr>';
+                tbody = filtered.map(r => `<tr class="border-b border-purple-50 hover:bg-purple-50/40"><td class="py-2 px-3">${r.district}</td><td class="py-2 px-3">${r.tambon}</td><td class="py-2 px-3 text-center">${r.moo}</td><td class="py-2 px-3 font-semibold text-slate-900">${r.village}</td><td class="py-2 px-3 text-right">${Number(r.households || 0).toLocaleString()}</td><td class="py-2 px-3 text-right">${Number(r.members || 0).toLocaleString()}</td><td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.level === 'A' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.level}</span></td></tr>`).join('');
+            } else if (type === 'korkor') {
+                thead = '<tr><th class="py-2.5 px-3 text-left">อำเภอ</th><th class="py-2.5 px-3 text-left">ตำบล</th><th class="py-2.5 px-3 text-center">หมู่ที่</th><th class="py-2.5 px-3 text-left">หมู่บ้าน กข.คจ.</th><th class="py-2.5 px-3 text-center">ระดับศักยภาพ</th><th class="py-2.5 px-3 text-left">หมายเหตุ</th></tr>';
+                tbody = filtered.map(r => `<tr class="border-b border-purple-50 hover:bg-purple-50/40"><td class="py-2 px-3">${r.district}</td><td class="py-2 px-3">${r.tambon}</td><td class="py-2 px-3 text-center">${r.moo}</td><td class="py-2 px-3 font-semibold text-slate-900">${r.village}</td><td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-cdd-dark">${r.level}</span></td><td class="py-2 px-3 text-slate-600">${r.note || '-'}</td></tr>`).join('');
+            } else if (type === 'strongtambon') {
+                thead = '<tr><th class="py-2.5 px-3 text-left">อำเภอ</th><th class="py-2.5 px-3 text-left">ตำบล</th><th class="py-2.5 px-3 text-center">ปี</th><th class="py-2.5 px-3 text-center">ระดับ</th><th class="py-2.5 px-3 text-right">หมู่บ้านเป้าหมาย</th></tr>';
+                tbody = filtered.map(r => `<tr class="border-b border-purple-50 hover:bg-purple-50/40"><td class="py-2 px-3">${r.district}</td><td class="py-2 px-3 font-semibold text-slate-900">${r.tambon}</td><td class="py-2 px-3 text-center">${r.year}</td><td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">${r.level}</span></td><td class="py-2 px-3 text-right">${Number(r.target_villages || 0).toLocaleString()}</td></tr>`).join('');
+            } else {
+                thead = '<tr><th class="py-2.5 px-3 text-left">อำเภอ</th><th class="py-2.5 px-3 text-left">ตำบล</th><th class="py-2.5 px-3 text-center">หมู่ที่</th><th class="py-2.5 px-3 text-left">หมู่บ้าน</th><th class="py-2.5 px-3 text-center">ระดับ</th><th class="py-2.5 px-3 text-left">จุดเด่น</th></tr>';
+                tbody = filtered.map(r => `<tr class="border-b border-purple-50 hover:bg-purple-50/40"><td class="py-2 px-3">${r.district}</td><td class="py-2 px-3">${r.tambon}</td><td class="py-2 px-3 text-center">${r.moo}</td><td class="py-2 px-3 font-semibold text-slate-900">${r.village}</td><td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${r.level}</span></td><td class="py-2 px-3 text-slate-600">${r.highlight || '-'}</td></tr>`).join('');
+            }
+
+            return `
+                <div class="pt-4 border-t border-purple-100 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="font-heading font-bold text-sm text-cdd-dark">${titles[type]}</h4>
+                            <p class="text-xs text-slate-500">พบ <span class="font-bold text-cdd-rose">${filtered.length}</span> รายการในพื้นที่ที่เลือก</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${levels.map(lv => `<button onclick="setSubTableLevel('${lv}')" class="px-2.5 py-1 rounded-lg text-[11px] font-heading font-semibold transition ${subTableLevelFilter === lv ? 'bg-cdd-rose text-amber-200' : 'bg-purple-50 text-slate-700 hover:bg-purple-100'}">${lv === 'ALL' ? 'ทุกระดับ' : lv}</button>`).join('')}
+                        </div>
+                    </div>
+                    <input type="text" value="${subTableSearch.replace(/"/g, '&quot;')}" oninput="setSubTableSearch(this.value)" placeholder="ค้นหาชื่อหมู่บ้าน ตำบล หรืออำเภอ..." class="w-full px-3.5 py-2 rounded-xl border border-purple-200 text-xs bg-purple-50/30 focus:outline-none focus:ring-2 focus:ring-cdd-rose">
+                    <div class="overflow-x-auto rounded-2xl border border-purple-100 max-h-72 overflow-y-auto">
+                        <table class="w-full text-xs">
+                            <thead class="bg-purple-50 text-cdd-dark font-heading sticky top-0">${thead}</thead>
+                            <tbody>${tbody || '<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่พบข้อมูลย่อยตามเงื่อนไขที่เลือก</td></tr>'}</tbody>
+                        </table>
+                    </div>
+                </div>`;
+        }
+
+        function setSubTableSearch(val) { subTableSearch = val; renderCategoryContent(); }
+        function setSubTableLevel(lv) { subTableLevelFilter = lv; renderCategoryContent(); }
+
+        // Resources View (Forms / Manuals / Knowledge)
+        function renderResourcesView(type) {
+            const data = resourcesData[type] || resourcesData.forms;
+            document.getElementById('resBadge').textContent = data.badge;
+            document.getElementById('resTitle').textContent = data.title;
+            document.getElementById('resDesc').textContent = data.desc;
+            document.getElementById('resSearchInput').value = '';
+            currentResFilter = 'ทั้งหมด';
+            renderResourceFilters(data.filters || ['ทั้งหมด']);
+            renderResourceCards(data.items || []);
+        }
+
+        function renderResourceFilters(filters) {
+            const container = document.getElementById('resFilterTabs');
+            container.innerHTML = filters.map(f => `
+                <button onclick="selectResourceFilter('${f.replace(/'/g, "\\'")}')"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-heading font-semibold border transition ${currentResFilter === f ? 'bg-cdd-rose text-amber-200 border-cdd-rose shadow-sm' : 'bg-white text-slate-700 border-pink-200 hover:bg-pink-50'}">
+                    ${f}
+                </button>
+            `).join('');
+        }
+
+        function selectResourceFilter(filter) {
+            currentResFilter = filter;
+            const data = resourcesData[currentResourceType] || resourcesData.forms;
+            renderResourceFilters(data.filters || ['ทั้งหมด']);
+            filterResources();
+        }
+
+        function filterResources() {
+            const q = (document.getElementById('resSearchInput')?.value || '').toLowerCase().trim();
+            const items = (resourcesData[currentResourceType]?.items || []).filter(item => {
+                const matchCat = currentResFilter === 'ทั้งหมด' || item.category === currentResFilter;
+                const matchText = !q || [item.title, item.category, item.summary].some(v => (v || '').toLowerCase().includes(q));
+                return matchCat && matchText;
+            });
+            renderResourceCards(items);
+        }
+
+        function renderResourceCards(items) {
+            const grid = document.getElementById('resCardsGrid');
+            if (!items.length) {
+                grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-400 border border-pink-100">ไม่พบเอกสารที่ค้นหา</div>';
+                return;
+            }
+            grid.innerHTML = items.map((item, idx) => `
+                <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-sm hover:border-amber-400 transition flex flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <span class="px-2.5 py-0.5 rounded-md bg-pink-100 text-cdd-rose font-semibold">${item.category}</span>
+                            <span class="text-slate-400 font-medium">${item.format} • ${item.updated}</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-slate-900 text-base leading-snug">${item.title}</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">${item.summary || ''}</p>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-pink-50">
+                        <button onclick="openResourceModal(${idx})" class="flex-1 py-2 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-cdd-dark font-heading font-semibold text-xs transition">
+                            ดูรายละเอียด
+                        </button>
+                        <button onclick="triggerDownload('${item.title.replace(/'/g, "\\'")}', '${item.url || ''}')" class="py-2 px-3 rounded-xl bg-amber-300 hover:bg-amber-200 text-cdd-dark font-heading font-bold text-xs transition flex items-center gap-1">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> เปิดไฟล์
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openResourceModal(index) {
+            const items = (resourcesData[currentResourceType]?.items || []);
+            const item = items[index];
+            if (!item) return;
+            document.getElementById('resModalTitle').textContent = item.title;
+            document.getElementById('resModalBody').innerHTML = `
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-md bg-pink-100 text-cdd-rose font-semibold">${item.category}</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold">${item.format}</span>
+                    <span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 font-semibold">${item.updated}</span>
+                </div>
+                <div class="p-4 rounded-2xl bg-pink-50/40 border border-pink-100"><p class="text-slate-700">${item.summary}</p></div>
+            `;
+            document.getElementById('resModalDownloadBtn').onclick = () => triggerDownload(item.title, item.url || '');
+            document.getElementById('resourceModal').classList.remove('hidden');
+        }
+        function closeResourceModal() { document.getElementById('resourceModal').classList.add('hidden'); }
+        function triggerDownload(title, url) {
+            if (url && url.startsWith('http')) { window.open(url, '_blank'); showToast(`กำลังเปิดไฟล์: "${title}"`); }
+            else { showToast(`ยังไม่ได้ระบุลิงก์ดาวน์โหลดใน Google Sheets สำหรับ "${title}"`); }
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastText').textContent = msg;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.remove('translate-y-4', 'opacity-0'), 10);
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => box.classList.add('hidden'), 300);
+            }, 3200);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initDatabaseControls();
+        });
+    </script>
+</body>
+</html>
