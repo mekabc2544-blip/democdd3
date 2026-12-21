@@ -693,8 +693,12 @@
     <!-- ===================================================================== -->
     <script>
         // Default Google Sheets URLs (2 separate files)
-        const DEFAULT_GSHEET_DB_URL = 'https://docs.google.com/spreadsheets/d/1CU4LjMhFI11hOeBymhyoiBpItJKD42Yfm7vO0bYWdx8/gviz/tq?tqx=out:csv';
-        const DEFAULT_GSHEET_RES_URL = 'https://docs.google.com/spreadsheets/d/1jfV9AJTm5rJpy7yQ6zSsmrG-G2xEhSHlItvuQeMPDWE/gviz/tq?tqx=out:csv';
+        const DEFAULT_GSHEET_DB_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTSNcbn__ZuJaPzKxQJj4IfjDiLXTauGsGJQmXs7DeV4Q9DopqJg9wFlnR6hbWt_JUkt8oQDNWiNeeQ/pub?gid=0&single=true&output=csv';
+        const DEFAULT_GSHEET_RES_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSuvb7nNOVKy5OhVtQ_AXgmeY0gRkvY7EwzmtjTaJb4c2-fWnZ9h5J1_sVSOjyErGjaVFzgmlIusFOw/pub?output=csv';
+        const DEFAULT_GSHEET_NAWATWITHI_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTSNcbn__ZuJaPzKxQJj4IfjDiLXTauGsGJQmXs7DeV4Q9DopqJg9wFlnR6hbWt_JUkt8oQDNWiNeeQ/pub?gid=101&single=true&output=csv';
+        const DEFAULT_GSHEET_STRONGTAMBON_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTSNcbn__ZuJaPzKxQJj4IfjDiLXTauGsGJQmXs7DeV4Q9DopqJg9wFlnR6hbWt_JUkt8oQDNWiNeeQ/pub?gid=102&single=true&output=csv';
+        const DEFAULT_GSHEET_MOTHERFUND_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTSNcbn__ZuJaPzKxQJj4IfjDiLXTauGsGJQmXs7DeV4Q9DopqJg9wFlnR6hbWt_JUkt8oQDNWiNeeQ/pub?gid=103&single=true&output=csv';
+        const DEFAULT_GSHEET_KORKOR_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTSNcbn__ZuJaPzKxQJj4IfjDiLXTauGsGJQmXs7DeV4Q9DopqJg9wFlnR6hbWt_JUkt8oQDNWiNeeQ/pub?gid=104&single=true&output=csv';
 
         const districtZoomBoxes = {
             all: '0 0 440 620',
@@ -1262,10 +1266,10 @@
         function initGoogleSheetsPanel() {
             document.getElementById('gsheetUrlDatabase').value = localStorage.getItem('lampang_gsheet_db_url_v4') || DEFAULT_GSHEET_DB_URL;
             document.getElementById('gsheetUrlResources').value = localStorage.getItem('lampang_gsheet_res_url_v4') || DEFAULT_GSHEET_RES_URL;
-            document.getElementById('gsheetUrlMotherfund').value = localStorage.getItem('lampang_gsheet_motherfund_url_v4') || '';
-            document.getElementById('gsheetUrlKorkor').value = localStorage.getItem('lampang_gsheet_korkor_url_v4') || '';
-            document.getElementById('gsheetUrlStrongtambon').value = localStorage.getItem('lampang_gsheet_strongtambon_url_v4') || '';
-            document.getElementById('gsheetUrlNawatwithi').value = localStorage.getItem('lampang_gsheet_nawatwithi_url_v4') || '';
+            document.getElementById('gsheetUrlMotherfund').value = localStorage.getItem('lampang_gsheet_motherfund_url_v4') || DEFAULT_GSHEET_MOTHERFUND_URL;
+            document.getElementById('gsheetUrlKorkor').value = localStorage.getItem('lampang_gsheet_korkor_url_v4') || DEFAULT_GSHEET_KORKOR_URL;
+            document.getElementById('gsheetUrlStrongtambon').value = localStorage.getItem('lampang_gsheet_strongtambon_url_v4') || DEFAULT_GSHEET_STRONGTAMBON_URL;
+            document.getElementById('gsheetUrlNawatwithi').value = localStorage.getItem('lampang_gsheet_nawatwithi_url_v4') || DEFAULT_GSHEET_NAWATWITHI_URL;
             const lastSync = localStorage.getItem('lampang_gsheet_last_sync_v4');
             if (lastSync) document.getElementById('lastSyncTimestamp').textContent = `ซิงค์ล่าสุด: ${lastSync}`;
             lucide.createIcons();
@@ -1309,16 +1313,16 @@
 
         async function syncFromGoogleSheet(type, silent = false) {
             const configMap = {
-                database: { input: 'gsheetUrlDatabase', key: 'lampang_gsheet_db_url_v4' },
-                resources: { input: 'gsheetUrlResources', key: 'lampang_gsheet_res_url_v4' },
-                motherfund: { input: 'gsheetUrlMotherfund', key: 'lampang_gsheet_motherfund_url_v4' },
-                korkor: { input: 'gsheetUrlKorkor', key: 'lampang_gsheet_korkor_url_v4' },
-                strongtambon: { input: 'gsheetUrlStrongtambon', key: 'lampang_gsheet_strongtambon_url_v4' },
-                nawatwithi: { input: 'gsheetUrlNawatwithi', key: 'lampang_gsheet_nawatwithi_url_v4' }
+                database: { input: 'gsheetUrlDatabase', key: 'lampang_gsheet_db_url_v4', defaultUrl: DEFAULT_GSHEET_DB_URL },
+                resources: { input: 'gsheetUrlResources', key: 'lampang_gsheet_res_url_v4', defaultUrl: DEFAULT_GSHEET_RES_URL },
+                motherfund: { input: 'gsheetUrlMotherfund', key: 'lampang_gsheet_motherfund_url_v4', defaultUrl: DEFAULT_GSHEET_MOTHERFUND_URL },
+                korkor: { input: 'gsheetUrlKorkor', key: 'lampang_gsheet_korkor_url_v4', defaultUrl: DEFAULT_GSHEET_KORKOR_URL },
+                strongtambon: { input: 'gsheetUrlStrongtambon', key: 'lampang_gsheet_strongtambon_url_v4', defaultUrl: DEFAULT_GSHEET_STRONGTAMBON_URL },
+                nawatwithi: { input: 'gsheetUrlNawatwithi', key: 'lampang_gsheet_nawatwithi_url_v4', defaultUrl: DEFAULT_GSHEET_NAWATWITHI_URL }
             };
             const cfg = configMap[type];
             if (!cfg) return;
-            const url = (document.getElementById(cfg.input)?.value || '').trim() || localStorage.getItem(cfg.key);
+            const url = (document.getElementById(cfg.input)?.value || '').trim() || localStorage.getItem(cfg.key) || cfg.defaultUrl;
             if (!url) { if (!silent) showToast('กรุณาวางลิงก์ CSV ก่อนกดซิงค์'); return; }
             localStorage.setItem(cfg.key, url);
             if (!silent) showToast('กำลังดึงข้อมูลจาก Google Sheets...');
@@ -1886,6 +1890,8 @@
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             initDatabaseControls();
+            // ซิงค์ข้อมูลล่าสุดจาก Google Sheets อัตโนมัติเมื่อเปิดหน้าเว็บ
+            syncAllConfiguredSheets();
         });
     </script>
 </body>
