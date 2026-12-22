@@ -166,10 +166,15 @@
             <div class="max-w-5xl w-full mx-auto relative z-10">
                 <!-- Header Branding -->
                 <div class="text-center mb-10 sm:mb-12 space-y-4">
-                    <!-- Official CDD Emblem -->
-                    <img src="./Emblem_of_the_Community_Development_Department.svg.webp"
-                         alt="ตรากรมการพัฒนาชุมชน"
-                         class="w-24 h-24 sm:w-28 sm:h-28 mx-auto object-contain drop-shadow-md">
+                    <!-- Enlarged Official CDD Emblem -->
+                    <div class="w-32 h-32 sm:w-44 sm:h-44 mx-auto rounded-[2.2rem] rose-gradient flex items-center justify-center shadow-2xl border-2 border-amber-300 rosegold-glow p-3.5">
+                        <svg class="w-full h-full drop-shadow-md" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="60" cy="60" r="54" stroke="#D4AF37" stroke-width="3.5" fill="#2E0854"/>
+                            <circle cx="60" cy="60" r="46" stroke="#FDE68A" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            <path d="M60 16L68.5 37.5L91 37.5L72.5 51L79.5 73L60 59.5L40.5 73L47.5 51L29 37.5L51.5 37.5L60 16Z" fill="#D4AF37" stroke="#FEF08A" stroke-width="1.5"/>
+                            <path d="M30 82C41 73 79 73 90 82" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/>
+                            <text x="60" y="99" text-anchor="middle" fill="#FEF08A" font-family="Prompt, sans-serif" font-size="11" font-weight="700">พช. ลำปาง</text>
+                        </svg>
                     </div>
 
                     <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cdd-pinkSoft text-cdd-rose text-xs sm:text-sm font-heading font-semibold border border-purple-200">
@@ -295,9 +300,6 @@
                 </div>
             </div>
 
-            <!-- Quick Switcher Pills + Visitor Count + Staff Button -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-                <button onclick="navigateTo('database')" id="nav-pill-database" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition whitespace-nowrap">
             <!-- Quick Switcher Pills + Staff Button (No Visitor Counter) -->
             <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
                 <button onclick="navigateTo('database')" id="nav-pill-database" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition whitespace-nowrap">
@@ -1326,16 +1328,34 @@
                 if (!res.ok) throw new Error('Fetch failed');
                 const rows = parseCSVText(await res.text());
                 if (type === 'database') {
+                    // แปลงข้อความตัวเลขที่มีลูกน้ำ (,) หรือช่องว่าง ให้เป็นตัวเลขที่ปลอดภัย ป้องกัน NaN
+                    const toNum = (val, fallback) => {
+                        if (val === undefined || val === null || String(val).trim() === '') return fallback;
+                        const cleaned = String(val).replace(/,/g, '').replace(/[^\d.-]/g, '');
+                        const n = Number(cleaned);
+                        return Number.isFinite(n) && cleaned !== '' ? n : fallback;
+                    };
                     rows.forEach(r => {
-                        const k = r.district_key;
+                        const k = (r.district_key || '').trim();
                         if (k && districtsData[k]) {
                             const d = districtsData[k];
-                            if (r.district_name) d.name = r.district_name;
+                            if (r.district_name) {
+                                d.name = r.district_name;
+                                // อัปเดตชื่อย่อบนปุ่มเลือกอำเภอด้วย (ตัดคำว่า "อำเภอ" ออกอัตโนมัติ)
+                                d.shortName = k === 'all' ? 'ภาพรวมทั้งจังหวัด' : r.district_name.replace(/^อำเภอ/, '').trim();
+                            }
                             if (r.area) d.area = r.area;
+                            if (r.tambons) d.tambons = toNum(r.tambons, d.tambons);
+                            if (r.villages) d.villages = toNum(r.villages, d.villages);
+                            if (r.households) d.households = toNum(r.households, d.households);
+                            if (r.population) d.population = toNum(r.population, d.population);
+                            if (r.motto) d.motto = r.motto;
+                            if (r.head) d.head = r.head;
+                            if (r.office) d.office = r.office;
                             if (r.phone) d.phone = r.phone;
-                            if (r.jpt_surveyed) d.jpt.surveyed = Number(r.jpt_surveyed);
-                            if (r.otop_groups) d.otop.groups = Number(r.otop_groups);
-                            if (r.korkor_villages) d.korkor.villages = Number(r.korkor_villages);
+                            if (r.jpt_surveyed) d.jpt.surveyed = toNum(r.jpt_surveyed, d.jpt.surveyed);
+                            if (r.otop_groups) d.otop.groups = toNum(r.otop_groups, d.otop.groups);
+                            if (r.korkor_villages) d.korkor.villages = toNum(r.korkor_villages, d.korkor.villages);
                         }
                     });
                 } else if (type === 'resources') {
@@ -1405,6 +1425,15 @@
                 localStorage.setItem('lampang_gsheet_last_sync_v4', nowStr);
                 const ts = document.getElementById('lastSyncTimestamp');
                 if (ts) ts.textContent = `ซิงค์ล่าสุด: ${nowStr}`;
+
+                // สั่งวาดหน้าจอใหม่ทันทีเมื่อซิงค์เสร็จ เพื่อให้เห็นข้อมูลล่าสุดโดยไม่ต้องรีเฟรช
+                initDatabaseControls();
+                if (currentView === 'database') {
+                    renderDatabaseView();
+                } else if (['forms', 'manuals', 'knowledge'].includes(currentView)) {
+                    renderResourcesView(currentView);
+                }
+
                 if (!silent) showToast('อัปเดตข้อมูลจาก Google Sheets สำเร็จ');
             } catch (err) {
                 if (!silent) showToast('ไม่สามารถดึงข้อมูลตรงได้ กรุณาตรวจสอบสิทธิ์ Publish to web (CSV)');
@@ -1544,18 +1573,44 @@
                             <div class="h-52 w-full"><canvas id="categoryChart"></canvas></div>
                         </div>`;
                     break;
-                case 'korkor':
+                case 'korkor': {
+                    const kkRows = (subSheetsData.korkor || []).filter(r => selectedDistrict === 'all' || r.district_key === selectedDistrict);
+                    const kkL1 = kkRows.filter(r => (r.level || '').includes('1')).length;
+                    const kkL2 = kkRows.filter(r => (r.level || '').includes('2')).length;
+                    const kkL3 = kkRows.filter(r => (r.level || '').includes('3')).length;
+                    const kkTambons = [...new Set(kkRows.map(r => r.tambon).filter(Boolean))].length;
                     html = `
                         <div class="space-y-5">
-                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="coins" class="w-5 h-5 text-amber-500"></i> โครงการแก้ไขปัญหาความยากจน (กข.คจ.) - ${d.shortName}</h3>
-                            <div class="grid grid-cols-2 gap-4">
-                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100"><p class="text-xs text-slate-600">หมู่บ้านเป้าหมาย</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${d.korkor.villages} หมู่บ้าน</p></div>
-                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-slate-600">เงินทุนหมุนเวียนรวม</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.korkor.fund.toFixed(2)} ล้านบาท</p></div>
-                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-xs text-slate-600">ครัวเรือนเป้าหมาย</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.korkor.households.toLocaleString()} ครัวเรือน</p></div>
-                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="text-xs text-slate-600">อัตราการชำระคืน</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">ร้อยละ ${d.korkor.repayment}</p></div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-50 pb-3">
+                                <h3 class="text-lg font-bold text-cdd-rose flex items-center gap-2"><i data-lucide="coins" class="w-5 h-5 text-amber-500"></i> โครงการแก้ไขปัญหาความยากจน (กข.คจ.) - ${d.shortName}</h3>
+                                <span class="text-[11px] px-2.5 py-1 rounded-full bg-purple-100 text-cdd-dark font-semibold">ข้อมูลจากชีต: ${kkRows.length} หมู่บ้าน • ${kkTambons} ตำบล</span>
                             </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100"><p class="text-xs text-slate-600">หมู่บ้านเป้าหมาย (รวม)</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${d.korkor.villages} แห่ง</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-slate-600">เงินทุนหมุนเวียนรวม</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.korkor.fund.toFixed(2)} ลบ.</p></div>
+                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-xs text-slate-600">ครัวเรือนเป้าหมาย</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.korkor.households.toLocaleString()}</p></div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="text-xs text-slate-600">อัตราการชำระคืน</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">${d.korkor.repayment}%</p></div>
+                            </div>
+                            <!-- สรุประดับศักยภาพจากไฟล์ CSV กข.คจ. รายหมู่บ้าน -->
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-center">
+                                    <p class="text-[11px] font-semibold text-emerald-800">ระดับ 1 (ดีเยี่ยม/เข้มแข็ง)</p>
+                                    <p class="text-xl font-bold text-emerald-700 font-heading mt-0.5">${kkL1} แห่ง</p>
+                                </div>
+                                <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-center">
+                                    <p class="text-[11px] font-semibold text-amber-800">ระดับ 2 (ปานกลาง)</p>
+                                    <p class="text-xl font-bold text-amber-700 font-heading mt-0.5">${kkL2} แห่ง</p>
+                                </div>
+                                <div class="p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-center">
+                                    <p class="text-[11px] font-semibold text-rose-800">ระดับ 3 (ต้องเร่งฟื้นฟู)</p>
+                                    <p class="text-xl font-bold text-rose-700 font-heading mt-0.5">${kkL3} แห่ง</p>
+                                </div>
+                            </div>
+                            <div class="h-44 w-full"><canvas id="categoryChart"></canvas></div>
+                            ${renderSubSheetTableHtml('korkor')}
                         </div>`;
                     break;
+                }
                 case 'khoknongna':
                     html = `
                         <div class="space-y-5">
@@ -1605,19 +1660,6 @@
                             ${renderSubSheetTableHtml('motherfund')}
                         </div>`;
                     break;
-                case 'korkor':
-                    html = `
-                        <div class="space-y-5">
-                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="coins" class="w-5 h-5 text-amber-500"></i> โครงการแก้ไขปัญหาความยากจน (กข.คจ.) - ${d.shortName}</h3>
-                            <div class="grid grid-cols-2 gap-4">
-                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100"><p class="text-xs text-slate-600">หมู่บ้านเป้าหมาย</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${d.korkor.villages} หมู่บ้าน</p></div>
-                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-slate-600">เงินทุนหมุนเวียนรวม</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.korkor.fund.toFixed(2)} ล้านบาท</p></div>
-                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-xs text-slate-600">ครัวเรือนเป้าหมาย</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.korkor.households.toLocaleString()} ครัวเรือน</p></div>
-                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="text-xs text-slate-600">อัตราการชำระคืน</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">ร้อยละ ${d.korkor.repayment}</p></div>
-                            </div>
-                            ${renderSubSheetTableHtml('korkor')}
-                        </div>`;
-                    break;
                 case 'mchch':
                     html = `
                         <div class="space-y-5">
@@ -1630,32 +1672,61 @@
                             </div>
                         </div>`;
                     break;
+                case 'tambonplan':
+                    html = `
+                        <div class="space-y-5">
+                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="map" class="w-5 h-5 text-amber-500"></i> แผนพัฒนาตำบล (${d.shortName})</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100 text-center"><p class="text-xs text-cdd-rose font-semibold">ตำบลทั้งหมด</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.tambonplan.totalTambons.toLocaleString()}</p></div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center"><p class="text-xs text-emerald-800 font-semibold">จัดทำแล้วเสร็จ</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">${d.tambonplan.completed.toLocaleString()}</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100 text-center"><p class="text-xs text-amber-800 font-semibold">โครงการในแผน</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.tambonplan.projects.toLocaleString()}</p></div>
+                                <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-center"><p class="text-xs text-cdd-dark font-semibold">บูรณาการสำเร็จ</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${d.tambonplan.integrated.toLocaleString()}</p></div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                                <p class="text-xs font-bold text-emerald-800">ร้อยละความสำเร็จในการจัดทำแผนพัฒนาตำบล:</p>
+                                <p class="text-lg font-bold text-emerald-700 font-heading mt-0.5">${d.tambonplan.totalTambons > 0 ? ((d.tambonplan.completed / d.tambonplan.totalTambons) * 100).toFixed(1) : 0}% (${d.tambonplan.completed}/${d.tambonplan.totalTambons} ตำบล)</p>
+                            </div>
+                        </div>`;
+                    break;
                 case 'savings':
                     html = `
                         <div class="space-y-5">
                             <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="piggy-bank" class="w-5 h-5 text-amber-500"></i> กลุ่มออมทรัพย์เพื่อการผลิต (${d.shortName})</h3>
-                            <div class="grid grid-cols-2 gap-4">
-                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100"><p class="text-xs text-cdd-rose font-semibold">จำนวนกลุ่มออมทรัพย์ฯ</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.savings.groups.toLocaleString()} กลุ่ม</p></div>
-                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-xs text-slate-600">สมาชิกรวม</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.savings.members.toLocaleString()} คน</p></div>
-                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-amber-800 font-semibold">เงินสัจจะสะสม</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.savings.savingsMillion.toFixed(1)} ล้านบาท</p></div>
-                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="text-xs text-emerald-800 font-semibold">จัดสวัสดิการ</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">${d.savings.welfareMillion.toFixed(1)} ล้านบาท</p></div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100 text-center"><p class="text-xs text-cdd-rose font-semibold">จำนวนกลุ่ม</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.savings.groups.toLocaleString()}</p></div>
+                                <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-center"><p class="text-xs text-cdd-dark font-semibold">จำนวนสมาชิก</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${d.savings.members.toLocaleString()}</p></div>
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center"><p class="text-xs text-amber-800 font-semibold">เงินสัจจะสะสม</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.savings.savingsMillion.toFixed(1)} ลบ.</p></div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center"><p class="text-xs text-emerald-800 font-semibold">กองทุนสวัสดิการ</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">${d.savings.welfareMillion.toFixed(1)} ลบ.</p></div>
                             </div>
                         </div>`;
                     break;
-                case 'strongtambon':
+                case 'strongtambon': {
+                    const stRows = (subSheetsData.strongtambon || []).filter(r => selectedDistrict === 'all' || r.district_key === selectedDistrict);
+                    const stTotalTambon = stRows.length || d.strongtambon.total;
+                    const stVillages = stRows.reduce((sum, r) => sum + Number(r.target_villages || 0), 0);
+                    const stExcellent = stRows.length ? stRows.filter(r => (r.level || '').includes('ดีเยี่ยม')).length : d.strongtambon.excellent;
+                    const stVeryGood = stRows.length ? stRows.filter(r => (r.level || '').includes('ดีมาก')).length : d.strongtambon.veryGood;
+                    const stGood = stRows.length ? stRows.filter(r => r.level === 'ดี' || ((r.level || '').includes('ดี') && !(r.level || '').includes('ดีเยี่ยม') && !(r.level || '').includes('ดีมาก'))).length : d.strongtambon.good;
+                    const stPct = stTotalTambon > 0 ? Math.round((stExcellent / stTotalTambon) * 100) : 0;
+
                     html = `
                         <div class="space-y-5">
-                            <h3 class="text-lg font-bold text-cdd-rose border-b border-pink-50 pb-3 flex items-center gap-2"><i data-lucide="building-2" class="w-5 h-5 text-amber-500"></i> ตำบลเข้มแข็งตามหลักปรัชญาของเศรษฐกิจพอเพียง (${d.shortName})</h3>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center"><p class="text-xs text-slate-500">ตำบลเป้าหมาย</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${d.strongtambon.total}</p></div>
-                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center"><p class="text-xs text-emerald-800 font-semibold">ดีเยี่ยม</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">${d.strongtambon.excellent}</p></div>
-                                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-200 text-center"><p class="text-xs text-cdd-rose font-semibold">ดีมาก</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${d.strongtambon.veryGood}</p></div>
-                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center"><p class="text-xs text-amber-800 font-semibold">ดี</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${d.strongtambon.good}</p></div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-50 pb-3">
+                                <h3 class="text-lg font-bold text-cdd-rose flex items-center gap-2"><i data-lucide="building-2" class="w-5 h-5 text-amber-500"></i> ตำบลเข้มแข็งตามหลักปรัชญาของเศรษฐกิจพอเพียง (${d.shortName})</h3>
+                                <span class="text-[11px] px-2.5 py-1 rounded-full bg-purple-100 text-cdd-dark font-semibold">ข้อมูลจากชีต: ${stRows.length} รายการ • ${stVillages.toLocaleString()} หมู่บ้านเป้าหมาย</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center"><p class="text-[11px] text-slate-500 font-semibold">ตำบลเป้าหมาย</p><p class="text-2xl font-bold text-slate-900 font-heading mt-1">${stTotalTambon}</p></div>
+                                <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-center"><p class="text-[11px] text-cdd-dark font-semibold">หมู่บ้านเป้าหมาย</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${stVillages.toLocaleString()}</p></div>
+                                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center"><p class="text-[11px] text-emerald-800 font-semibold">ดีเยี่ยม (${stPct}%)</p><p class="text-2xl font-bold text-emerald-700 font-heading mt-1">${stExcellent}</p></div>
+                                <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-200 text-center"><p class="text-[11px] text-cdd-rose font-semibold">ดีมาก</p><p class="text-2xl font-bold text-cdd-rose font-heading mt-1">${stVeryGood}</p></div>
+                                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-center"><p class="text-[11px] text-amber-800 font-semibold">ดี</p><p class="text-2xl font-bold text-amber-700 font-heading mt-1">${stGood}</p></div>
                             </div>
                             <div class="h-48 w-full"><canvas id="categoryChart"></canvas></div>
                             ${renderSubSheetTableHtml('strongtambon')}
                         </div>`;
                     break;
+                }
                 case 'sufficiency':
                     html = `
                         <div class="space-y-5">
@@ -1696,12 +1767,29 @@
                     },
                     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
                 });
+            } else if (selectedCategory === 'korkor') {
+                const kkRows = (subSheetsData.korkor || []).filter(r => selectedDistrict === 'all' || r.district_key === selectedDistrict);
+                const kkL1 = kkRows.filter(r => (r.level || '').includes('1')).length;
+                const kkL2 = kkRows.filter(r => (r.level || '').includes('2')).length;
+                const kkL3 = kkRows.filter(r => (r.level || '').includes('3')).length;
+                activeChartInstance = new Chart(document.getElementById('categoryChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['ระดับ 1 (เข้มแข็ง)', 'ระดับ 2 (ปานกลาง)', 'ระดับ 3 (ฟื้นฟู)'],
+                        datasets: [{ data: [kkL1, kkL2, kkL3], backgroundColor: ['#10B981', '#F59E0B', '#F43F5E'], borderWidth: 2, borderColor: '#fff' }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '58%' }
+                });
             } else if (selectedCategory === 'strongtambon') {
+                const stRows = (subSheetsData.strongtambon || []).filter(r => selectedDistrict === 'all' || r.district_key === selectedDistrict);
+                const stExcellent = stRows.length ? stRows.filter(r => (r.level || '').includes('ดีเยี่ยม')).length : d.strongtambon.excellent;
+                const stVeryGood = stRows.length ? stRows.filter(r => (r.level || '').includes('ดีมาก')).length : d.strongtambon.veryGood;
+                const stGood = stRows.length ? stRows.filter(r => r.level === 'ดี' || ((r.level || '').includes('ดี') && !(r.level || '').includes('ดีเยี่ยม') && !(r.level || '').includes('ดีมาก'))).length : d.strongtambon.good;
                 activeChartInstance = new Chart(document.getElementById('categoryChart').getContext('2d'), {
                     type: 'doughnut',
                     data: {
                         labels: ['ดีเยี่ยม', 'ดีมาก', 'ดี'],
-                        datasets: [{ data: [d.strongtambon.excellent, d.strongtambon.veryGood, d.strongtambon.good], backgroundColor: ['#10B981', '#DB2777', '#F59E0B'], borderWidth: 2, borderColor: '#fff' }]
+                        datasets: [{ data: [stExcellent, stVeryGood, stGood], backgroundColor: ['#10B981', '#DB2777', '#F59E0B'], borderWidth: 2, borderColor: '#fff' }]
                     },
                     options: { responsive: true, maintainAspectRatio: false, cutout: '60%' }
                 });
